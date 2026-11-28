@@ -1,0 +1,59 @@
+/* ==========================================================================
+   设计变量表 (Design Tokens) v2
+   ========================================================================== */
+:root {
+  --font-display: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-body: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'JetBrains Mono', 'Consolas', monospace;
+
+  /* 点缀 */
+  --accent: #e6482e;
+  --accent-hover: #ff5b3f;
+  --accent-soft: rgba(230, 72, 46, 0.12);
+  --accent-glow: 0 0 24px rgba(230, 72, 46, 0.18);
+
+  /* 深空暗房基调 */
+  --bg: #0a0b0e;
+  --bg-elevated: #0f1116;
+  --bg-card: #131620;
+  --bg-glass: rgba(10, 11, 16, 0.82);
+  --text: #f0efeb;
+  --text-secondary: #c5cad4;
+  --text-muted: #7c8291;
+  --border: rgba(240, 239, 235, 0.10);
+  --border-strong: rgba(240, 239, 235, 0.26);
+  --border-accent: rgba(230, 72, 46, 0.5);
+
+  /* 组件区 */
+  --module-bg: #111318;
+  --module-elevated: #171a20;
+  --module-text: #f0efeb;
+  --module-secondary: #c5cad4;
+  --module-muted: #a2a8b3;
+  --module-border: rgba(240, 239, 235, 0.13);
+
+  /* 动效 */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --container-max: 1360px;
+  --nav-height: 76px;
+}
+
+html[data-theme="paper"] {
+  --bg: #f4f3ef;
+  --bg-elevated: #eceae4;
+  --bg-card: #ffffff;
+  --bg-glass: rgba(244, 243, 239, 0.88);
+  --text: #111216;
+  --text-secondary: #3c4050;
+  --text-muted: #686e7a;
+  --border: rgba(17, 18, 22, 0.12);
+  --border-strong: rgba(17, 18, 22, 0.28);
+
+  --module-bg: #eae8e2;
+  --module-elevated: #f4f3ef;
+  --module-text: #17181b;
+  --module-secondary: #3c4050;
+  --module-muted: #636872;
+  --module-border: rgba(17, 18, 22, 0.15);
+}

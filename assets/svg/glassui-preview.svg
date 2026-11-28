@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" fill="none">
+  <!-- Paper background -->
+  <rect width="800" height="480" fill="#f4f3ef"/>
+
+  <!-- Structural grid hairlines -->
+  <line x1="0" y1="120" x2="800" y2="120" stroke="#111216" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="0" y1="240" x2="800" y2="240" stroke="#111216" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="0" y1="360" x2="800" y2="360" stroke="#111216" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="200" y1="0" x2="200" y2="480" stroke="#111216" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="400" y1="0" x2="400" y2="480" stroke="#111216" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="600" y1="0" x2="600" y2="480" stroke="#111216" stroke-opacity="0.06" stroke-width="1"/>
+
+  <!-- Frosted panel representation — dark glass on light paper -->
+  <rect x="80" y="80" width="380" height="260" rx="0" fill="#111216" fill-opacity="0.88"/>
+  <!-- Inner glass sheen -->
+  <rect x="80" y="80" width="380" height="260" fill="url(#glassGrad)" fill-opacity="0.5"/>
+  <defs>
+    <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.02"/>
+    </linearGradient>
+    <radialGradient id="blur" cx="50%" cy="30%" r="60%">
+      <stop offset="0%" stop-color="#f4f3ef" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#f4f3ef" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Simulated background blur bleed through glass -->
+  <rect x="80" y="80" width="380" height="260" fill="url(#blur)"/>
+
+  <!-- Panel border -->
+  <rect x="80" y="80" width="380" height="260" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Panel UI chrome — header bar -->
+  <rect x="80" y="80" width="380" height="36" fill="#ffffff" fill-opacity="0.06"/>
+  <line x1="80" y1="116" x2="460" y2="116" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1"/>
+
+  <!-- Monogram and subtitle in panel -->
+  <text x="100" y="102" font-family="'IBM Plex Mono', monospace" font-size="11" fill="#f1f0ec" fill-opacity="0.9">问天求索</text>
+  <text x="310" y="102" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#f1f0ec" fill-opacity="0.4">LUNAR ATLAS · 01</text>
+
+  <!-- Panel content: numbered list items (menu rows) -->
+  <g font-family="'IBM Plex Mono', monospace">
+    <!-- Item 01 — active/selected -->
+    <rect x="224" y="124" width="224" height="34" fill="#e6482e" fill-opacity="0.18"/>
+    <line x1="224" y1="124" x2="448" y2="124" stroke="#e6482e" stroke-opacity="0.7" stroke-width="1"/>
+    <text x="232" y="143" font-size="9" fill="#e6482e" fill-opacity="0.9">01</text>
+    <text x="250" y="143" font-size="9" fill="#f1f0ec" fill-opacity="0.9">月面探索</text>
+    <text x="250" y="153" font-size="8" fill="#f1f0ec" fill-opacity="0.4">LUNAR SURFACE</text>
+    <text x="434" y="143" font-size="10" fill="#e6482e" fill-opacity="0.8">›</text>
+
+    <!-- Item 02 -->
+    <rect x="224" y="158" width="224" height="34" fill="transparent"/>
+    <line x1="224" y1="158" x2="448" y2="158" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <text x="232" y="177" font-size="9" fill="#f1f0ec" fill-opacity="0.5">02</text>
+    <text x="250" y="177" font-size="9" fill="#f1f0ec" fill-opacity="0.75">陨石撞击</text>
+    <text x="250" y="187" font-size="8" fill="#f1f0ec" fill-opacity="0.3">IMPACT LAB</text>
+    <text x="434" y="177" font-size="10" fill="#f1f0ec" fill-opacity="0.3">›</text>
+
+    <!-- Item 03 -->
+    <rect x="224" y="192" width="224" height="34" fill="transparent"/>
+    <line x1="224" y1="192" x2="448" y2="192" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <text x="232" y="211" font-size="9" fill="#f1f0ec" fill-opacity="0.5">03</text>
+    <text x="250" y="211" font-size="9" fill="#f1f0ec" fill-opacity="0.75">潮汐锁定</text>
+    <text x="250" y="221" font-size="8" fill="#f1f0ec" fill-opacity="0.3">TIDAL LOCKING</text>
+    <text x="434" y="211" font-size="10" fill="#f1f0ec" fill-opacity="0.3">›</text>
+
+    <!-- Item 04 -->
+    <rect x="224" y="226" width="224" height="34" fill="transparent"/>
+    <line x1="224" y1="226" x2="448" y2="226" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <text x="232" y="245" font-size="9" fill="#f1f0ec" fill-opacity="0.5">04</text>
+    <text x="250" y="245" font-size="9" fill="#f1f0ec" fill-opacity="0.75">月球仪</text>
+    <text x="250" y="255" font-size="8" fill="#f1f0ec" fill-opacity="0.3">LUNAR GLOBE</text>
+    <text x="434" y="245" font-size="10" fill="#f1f0ec" fill-opacity="0.3">›</text>
+
+    <!-- Progress / status bar -->
+    <line x1="224" y1="260" x2="448" y2="260" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1"/>
+    <text x="232" y="274" font-size="8" fill="#f1f0ec" fill-opacity="0.35">已选择 · 月面探索</text>
+    <text x="232" y="284" font-size="8" fill="#f1f0ec" fill-opacity="0.2">手柄射线选择 · 扳机确认</text>
+
+    <!-- Left column: big number and label -->
+    <text x="98" y="160" font-size="40" fill="#f1f0ec" fill-opacity="0.9" font-weight="600">01</text>
+    <text x="100" y="175" font-size="8" fill="#e6482e" fill-opacity="0.75">EXPLORE THE MOON</text>
+    <line x1="98" y1="180" x2="210" y2="180" stroke="#f1f0ec" stroke-opacity="0.12" stroke-width="1"/>
+    <text x="100" y="198" font-size="10" fill="#f1f0ec" fill-opacity="0.9">月面探索</text>
+    <text x="100" y="215" font-size="8" fill="#f1f0ec" fill-opacity="0.45">踏上月球表面，近距</text>
+    <text x="100" y="228" font-size="8" fill="#f1f0ec" fill-opacity="0.45">离观察陨坑，探索月</text>
+    <text x="100" y="241" font-size="8" fill="#f1f0ec" fill-opacity="0.45">球环境与互动展位。</text>
+
+    <!-- CTA button -->
+    <rect x="98" y="295" width="108" height="30" fill="none" stroke="#f1f0ec" stroke-opacity="0.3" stroke-width="1"/>
+    <rect x="98" y="295" width="108" height="30" fill="#f1f0ec" fill-opacity="0.08"/>
+    <text x="118" y="315" font-size="9" fill="#f1f0ec" fill-opacity="0.85">进入体验 →</text>
+  </g>
+
+  <!-- Curved surface visible behind the panel (background simulating warped arc) -->
+  <path d="M 80 420 Q 400 300 720 420" stroke="#e6482e" stroke-opacity="0.18" stroke-width="1" fill="none" stroke-dasharray="5 6"/>
+  <!-- Ray line from controller -->
+  <line x1="460" y1="400" x2="338" y2="158" stroke="#38cfeb" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="4 4"/>
+  <circle cx="338" cy="158" r="4" fill="none" stroke="#38cfeb" stroke-opacity="0.5" stroke-width="1"/>
+
+  <!-- Right side: blackhole atmospheric visual (abstract) -->
+  <ellipse cx="640" cy="240" rx="140" ry="140" fill="none" stroke="#111216" stroke-opacity="0.12" stroke-width="40"/>
+  <ellipse cx="640" cy="240" rx="100" ry="38" fill="#111216" fill-opacity="0.7"/>
+  <path d="M 500 240 Q 570 160 640 100" stroke="#c8a87a" stroke-opacity="0.3" stroke-width="12" fill="none"/>
+  <path d="M 780 240 Q 710 160 640 100" stroke="#c8a87a" stroke-opacity="0.2" stroke-width="8" fill="none"/>
+  <path d="M 500 240 Q 570 320 640 380" stroke="#c8a87a" stroke-opacity="0.15" stroke-width="8" fill="none"/>
+  <circle cx="640" cy="240" r="28" fill="#08090c"/>
+  <circle cx="640" cy="240" r="28" stroke="#f1f0ec" stroke-opacity="0.06" stroke-width="1" fill="none"/>
+
+  <!-- Corner reticle marks -->
+  <g stroke="#111216" stroke-opacity="0.3" stroke-width="1">
+    <line x1="20" y1="20" x2="36" y2="20"/><line x1="20" y1="20" x2="20" y2="36"/>
+    <line x1="780" y1="20" x2="764" y2="20"/><line x1="780" y1="20" x2="780" y2="36"/>
+    <line x1="20" y1="460" x2="36" y2="460"/><line x1="20" y1="460" x2="20" y2="444"/>
+    <line x1="780" y1="460" x2="764" y2="460"/><line x1="780" y1="460" x2="780" y2="444"/>
+  </g>
+
+  <!-- Telemetry label -->
+  <text x="22" y="472" font-family="'IBM Plex Mono', monospace" font-size="9" fill="#111216" fill-opacity="0.3">FIG.01-C // GLASSPANEL_XR_MENU_PREVIEW · CZCIT.GlassUI</text>
+</svg>

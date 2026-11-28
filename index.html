@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="space" data-motion="full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>北伍· Unity开发与VR交互作品集</title>
+  <meta name="description" content="北伍的作品集。Unity引擎开发、OpenXR / PICO VR交互、GPU体素计算、着色器优化与开源组件。">
+
+  <!-- 字体：沿用毕业论文中确立的 Space Grotesk + IBM Plex Mono + Noto Sans SC 体系 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 极轻微胶片/印刷颗粒层：增强图形现实主义材质触感 -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- 网页版 TargetUI 准星光标（仅桌面端精细指针启用） -->
+  <div class="reticle-cursor" id="reticleCursor" aria-hidden="true">
+    <span class="reticle-ring"></span>
+    <span class="reticle-cross-h"></span>
+    <span class="reticle-cross-v"></span>
+    <span class="reticle-label" id="reticleLabel">TARGET // READY</span>
+  </div>
+
+  <!-- 顶部构成主义遥测导航栏 -->
+  <header class="top-bar">
+    <div class="top-bar__inner">
+      <a href="#hero" class="brand" data-target="HOME // INDEX">
+        <span class="brand__mark" aria-hidden="true">+</span>
+        <span class="brand__name">北伍</span>
+        <span class="brand__meta font-mono">BEIWUCN / 2026</span>
+      </a>
+
+      <nav class="main-nav" aria-label="主导航">
+        <a href="#flagship" data-target="01 // WENTIAN" aria-label="问天求索"><span class="nav-label">01 问天求索</span><span class="nav-label--compact" aria-hidden="true">问天求索</span></a>
+        <a href="#modules" data-target="02 // CZCIT PACKS" aria-label="开源组件"><span class="nav-label">02 开源组件</span><span class="nav-label--compact" aria-hidden="true">开源组件</span></a>
+        <a href="#archive" data-target="03 // ARCHIVE" aria-label="其他项目"><span class="nav-label">03 其他项目</span><span class="nav-label--compact" aria-hidden="true">其他项目</span></a>
+        <a href="#capabilities" data-target="04 // SPEC" aria-label="技术栈"><span class="nav-label">04 技术栈</span><span class="nav-label--compact" aria-hidden="true">技术栈</span></a>
+      </nav>
+
+      <div class="top-controls">
+        <!-- 致敬《问天求索》科普面板动效档位开关 -->
+        <button type="button" class="ctrl-btn font-mono" id="motionToggle" data-short-label="动效开" title="切换动效强度" aria-label="切换动效" data-target="MOTION // TOGGLE">
+          MOTION: FULL
+        </button>
+        <!-- 深空暗房 / 月面纸白 双基调切换 -->
+        <button type="button" class="ctrl-btn font-mono" id="themeToggle" data-short-label="深空" title="切换深空/纸白基调" aria-label="切换配色" data-target="SURFACE // INVERT">
+          THEME: SPACE
+        </button>
+      </div>
+    </div>
+    <!-- 顶部滚动进度条 -->
+    <div class="scroll-progress" id="scrollProgress"></div>
+  </header>
+
+  <main>
+    <section id="hero" class="hero section-bordered">
+      <div class="hero__grid">
+        <div class="hero__content">
+          <h1 class="hero__title" data-reveal>
+            <span class="hero__name"><span>北</span><span>伍</span></span>
+            <span class="hero__role">UNITY开发 <span class="slash">/</span> VR交互</span>
+          </h1>
+
+          <p class="hero__lead" data-reveal>
+            《问天求索》是我的毕业设计。我负责黑洞主菜单、月球展区和Windows启动器。
+          </p>
+
+          <p class="hero__stack font-mono" data-reveal><span class="hero__stack-item">UNITY 2022.3</span> <span class="hero__stack-dot" aria-hidden="true">●</span> <span class="hero__stack-item">OPENXR</span> <span class="hero__stack-dot" aria-hidden="true">●</span> <span class="hero__stack-item">PICO 4</span></p>
+
+          <div class="hero__actions" data-reveal>
+            <a href="#flagship" class="btn btn--primary" data-target="INSPECT // CASE 01">
+              <span>查看《问天求索》</span>
+              <span class="font-mono">↓</span>
+            </a>
+            <a href="https://github.com/BeiWuCN" target="_blank" rel="noopener" class="btn btn--ghost font-mono" data-target="OPEN // GITHUB">
+              GitHub ↗
+            </a>
+          </div>
+        </div>
+
+        <div class="hero__visual" data-reveal="scale">
+          <div class="viewport-frame" id="heroViewport">
+            <div class="viewport-frame__hud font-mono">
+              <span>《问天求索》</span><span>实机录屏</span>
+            </div>
+            <div class="viewport-frame__screen">
+              <video
+                class="viewport-frame__media"
+                muted
+                loop
+                playsinline
+                poster="assets/images/curved-menu-level.png">
+                <source src="assets/videos/blackhole-menu.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="viewport-frame__caption">
+              <span>深空主菜单 · 用手柄射线操作曲面玻璃界面</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         01 / FLAGSHIP CASE：《问天求索》航天科普 VR 毕业设计
+    ========================================================== -->
+    <section id="flagship" class="section section-bordered">
+      <div class="section-header">
+        <div class="section-header__index font-mono">毕业设计 · UNITY / OPENXR</div>
+        <div class="section-header__main">
+          <h2 class="chapter-type"><span>《问天</span><span>求索》</span></h2>
+          <p class="section-header__sub">
+            航天科普VR程序，九人团队毕业设计（2026.06–2026.11）。我负责Windows启动器、黑洞主菜单、月球五个展区的主要程序，也做了空间站光照优化。
+          </p>
+        </div>
+      </div>
+
+      <!-- 交互式技术拆解切换器 -->
+      <div class="case-tabs" data-reveal>
+        <div class="case-tabs__nav" role="tablist" aria-label="问天求索模块拆解">
+          <button type="button" class="case-tab is-active" role="tab" aria-selected="true" data-case="curved-ui" data-target="TAB // 01 CURVED UI">
+            <span class="font-mono">01</span>
+            <span>黑洞与曲面菜单</span>
+          </button>
+          <button type="button" class="case-tab" role="tab" aria-selected="false" data-case="voxel-mining" data-target="TAB // 02 VOXEL MINING">
+            <span class="font-mono">02</span>
+            <span>GPU月岩采掘</span>
+          </button>
+          <button type="button" class="case-tab" role="tab" aria-selected="false" data-case="crater-tidal">
+            <span class="font-mono">03</span>
+            <span>陨石撞击</span>
+          </button>
+          <button type="button" class="case-tab" role="tab" aria-selected="false" data-case="lunar-globe">
+            <span class="font-mono">04</span>
+            <span>月球仪与潮汐锁定</span>
+          </button>
+          <button type="button" class="case-tab" role="tab" aria-selected="false" data-case="launcher-verify">
+            <span class="font-mono">05</span>
+            <span>桌面启动器</span>
+          </button>
+          <button type="button" class="case-tab" role="tab" aria-selected="false" data-case="wrist-dock">
+            <span class="font-mono">06</span>
+            <span>VR展台与手腕停靠</span>
+          </button>
+        </div>
+
+        <!-- Tab 1: 曲面 UI 与黑洞优化 -->
+        <article class="case-panel is-active" id="case-curved-ui">
+          <div class="case-panel__media">
+            <button type="button" class="media-box ray-diagram" data-lightbox="video" data-src="assets/videos/curved-menu-interaction.mp4" data-caption="《问天求索》实机录屏。用手柄射线操作黑洞前的曲面菜单，从空间站切换到月球展区。" aria-label="播放曲面菜单实机操作">
+              <video muted loop playsinline preload="metadata" poster="assets/images/curved-menu-level.png">
+                <source src="assets/videos/curved-menu-interaction.mp4" type="video/mp4">
+              </video>
+              <span class="media-box__badge">播放曲面菜单操作</span>
+            </button>
+          </div>
+
+          <div class="case-panel__body">
+            <h3>曲面菜单怎么接收点击</h3>
+            <div class="tag-row font-mono">
+              <span>Built-in RP</span><span>HLSL Shader</span><span>Compute Shader</span><span>XRI 2.6.4</span>
+            </div>
+            <p>
+              手柄射线打到玻璃面板后，<code>CurvedPanelProjection</code>把交点换算为平面Canvas坐标，再判断点中了哪个按钮。黑洞画面基于公开着色器，我做了OpenXR双眼适配。
+            </p>
+            <ul class="spec-list">
+              <li>我按光线与黑洞中心的距离跳过无贡献采样，并用<code>BlackHoleOrbitCache</code>给双眼共用一张 16,384 列的轨道缓存纹理。4K正视角的平均渲染耗时下降了 <strong>18.1%</strong>。</li>
+              <li>月球展区实测时，弯曲面板上的长文不容易读。我保留了主菜单的弧度，把科普长文放到固定在场景里的平面上。玩家可以换到左侧或右侧，也可以调节三档动效。</li>
+            </ul>
+          </div>
+        </article>
+
+        <!-- Tab 2: GPU 体素月岩采掘 -->
+        <article class="case-panel" id="case-voxel-mining">
+          <div class="case-panel__media">
+            <div class="media-box" data-lightbox="video" data-src="assets/videos/lunar-mining.mp4" data-caption="Marching Cubes GPU密度场实时月岩采掘实机演示" data-target="PLAY // FULLSCREEN">
+              <video muted loop playsinline poster="assets/images/still-mining.jpg">
+                <source src="assets/videos/lunar-mining.mp4" type="video/mp4">
+              </video>
+              <span class="media-box__badge font-mono">播放月岩采掘演示</span>
+            </div>
+          </div>
+
+          <div class="case-panel__body">
+            <h3>挖掉矿石后，更新碰撞表面</h3>
+            <div class="tag-row font-mono">
+              <span>Marching Cubes</span><span>Compute Shader</span><span>MeshCollider</span><span>0.0625m Voxel</span>
+            </div>
+            <p>
+              我以Sebastian Lague的开源Marching Cubes代码为起点，做了<code>MiningVoxelDeposit</code>。矿体按 4 米分块，每轴取 65 个密度采样点。挖掘时，由计算着色器在GPU上从密度场里减去钻头挖掉的部分。
+            </p>
+            <ul class="spec-list">
+              <li>钻头每 0.2 秒尝试开采一次。程序读回变更标记，只重建受影响区块的网格和<code>MeshCollider</code>。矿体与供玩家行走的Terrain各自保存数据。</li>
+              <li>只有矿石确实被挖掉，进度才会增加。托盘最多放 6 份样本，每份都可以拿起来看，并解锁对应的两页科普内容。</li>
+            </ul>
+          </div>
+
+          <div class="case-panel__media">
+            <div class="blueprint-box" data-lightbox="image" data-src="assets/svg/voxel-mining.svg" data-caption="GPU密度场 · Marching Cubes网格提取 · 仅重建变化区块" data-target="INSPECT // BLUEPRINT">
+              <img src="assets/svg/voxel-mining.svg" alt="体素密度场与GPU采掘原理蓝图">
+              <div class="blueprint-box__meta font-mono">密度场与网格提取示意 <span>放大查看 ↗</span></div>
+            </div>
+          </div>
+          <div class="case-panel__body case-panel__figure-notes">
+            <h4>采掘蓝图怎么看</h4>
+            <dl>
+              <div><dt>左侧采样格</dt><dd>钻头把路径附近的采样点从实体改为空气，深色区域是挖出的空腔。</dd></div>
+              <div><dt>中间的三角网格</dt><dd>Marching Cubes沿实体与空气的边界生成三角面，形成挖掘后可见的表面。</dd></div>
+              <div><dt>右上的区块表</dt><dd>红框标出受影响的区块。程序只重建这些区块的显示网格和碰撞体，下一钻就能打在新的表面上。</dd></div>
+            </dl>
+          </div>
+        </article>
+
+        <!-- 陨石撞击 -->
+        <article class="case-panel" id="case-crater-tidal">
+          <div class="case-panel__media">
+            <div class="media-box" data-lightbox="video" data-src="assets/videos/crater-throw.mp4" data-caption="陨石远程投掷与局部高度场浅碗坑形实时生成" data-target="PLAY // FULLSCREEN">
+              <video muted loop playsinline poster="assets/images/still-crater-throw.webp">
+                <source src="assets/videos/crater-throw.mp4" type="video/mp4">
+              </video>
+              <span class="media-box__badge font-mono">播放陨石撞击演示</span>
+            </div>
+          </div>
+
+          <div class="case-panel__body">
+            <h3>沙盘上的陨石撞击</h3>
+            <div class="tag-row font-mono">
+              <span>Heightfield</span><span>Terrain LOD</span>
+            </div>
+            <p>
+              陨石砸到沙盘后，<code>SandboxCraterProfile</code>只修改撞击附近的高度，坑的半径为 0.24–0.5 米。供玩家行走的月面用Terrain，由<code>LunarHorizon</code>按距离切换四档LOD。可挖的矿体单独用体素密度场。
+            </p>
+            <ul class="spec-list">
+              <li>高速飞行的陨石有时会赶在碰撞体更新前穿过沙盘。我加了一条直接读取三角网格高度的检测路径，用脚本检查了 128 条随机斜向轨迹。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="case-panel" id="case-lunar-globe">
+          <div class="case-panel__media">
+            <button type="button" class="media-box lunar-globe-preview" data-lightbox="video" data-src="assets/videos/lunar-globe.mp4" data-caption="月球仪实机演示 · 手柄抓住并旋转月球模型" aria-label="播放月球仪操作演示">
+              <video muted loop playsinline preload="metadata" poster="assets/images/still-lunar-globe.webp">
+                <source src="assets/videos/lunar-globe.mp4" type="video/mp4">
+              </video>
+              <span class="media-box__badge font-mono">播放月球仪操作演示</span>
+            </button>
+          </div>
+          <div class="case-panel__body">
+            <h3>抓住月球仪，绕球心转动</h3>
+            <div class="tag-row font-mono"><span>FixedGlobeRotation</span><span>Slerp</span></div>
+            <p>抓住月球模型时，<code>FixedGlobeRotation</code>忽略手柄的位移，用<code>Slerp</code>更新旋转。这样可以转动模型，球心始终留在展台上方。</p>
+            <p>旁边的潮汐锁定展项可以拖动轨道，并切换「同步自转」和「不自转」，对比同一面是否始终朝向地球。</p>
+          </div>
+        </article>
+
+        <!-- Windows启动器 -->
+        <article class="case-panel" id="case-launcher-verify">
+          <div class="case-panel__media case-panel__media--launcher">
+            <div class="media-box" data-lightbox="image" data-src="assets/images/spaceatlas-launcher.png" data-caption="SpaceAtlas启动器的OpenXR、SteamVR与头显连接状态" data-target="ZOOM // LAUNCHER">
+              <img src="assets/images/spaceatlas-launcher.png" alt="SpaceAtlas桌面启动器正在等待头显连接，右侧显示OpenXR、SteamVR和头显状态" loading="lazy">
+              <span class="media-box__badge font-mono">SpaceAtlas桌面启动器</span>
+            </div>
+          </div>
+
+          <div class="case-panel__body">
+            <h3>启动前检查头显连接</h3>
+            <div class="tag-row font-mono">
+              <span>WPF (.NET)</span><span>OpenXR</span><span>SteamVR</span>
+            </div>
+            <p>
+              我用 <strong>WPF</strong> 写了Windows启动器，也做了安装包的构建脚本。启动前会检查OpenXR运行时、SteamVR和PICO 4的连接情况。没有头显时也可以用桌面模式预览。
+            </p>
+            <ul class="spec-list">
+              <li>我在<code>Verification/</code>下写了 8 项检查，覆盖陨石坑限幅、采掘误差、面板归还和场景切换，可在编辑器或播放器里重跑。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="case-panel" id="case-wrist-dock">
+          <div class="case-panel__media">
+            <div class="media-box" data-lightbox="video" data-src="assets/videos/arm-ui-demo.mp4" data-caption="VR展台控制面板与手腕停靠演示" data-target="PLAY // WRIST DOCK">
+              <video muted loop playsinline poster="assets/images/still-armui.jpg">
+                <source src="assets/videos/arm-ui-demo.mp4" type="video/mp4">
+              </video>
+              <span class="media-box__badge font-mono">播放手腕停靠演示</span>
+            </div>
+          </div>
+          <div class="case-panel__body">
+            <h3>把展台面板放到左腕</h3>
+            <div class="tag-row font-mono"><span>World Space Canvas</span><span>XR Interaction Toolkit</span></div>
+            <p>用手抓起控制面板，可以把它放到左腕上。移动的是原来的Canvas，按钮仍然绑定同一组操作。</p>
+            <p>进入 1.65 米范围时，展台会展开。退到 2.2 米外才收起，在边界附近移动时不会反复开合。</p>
+          </div>
+        </article>
+      </div>
+      <!-- 工程实测 KPI 数据条 -->
+      <div class="case-results" data-reveal>
+        <h3 class="case-results__title">实测数据</h3>
+        <div class="metrics-grid" data-stagger>
+          <div class="metric-card">
+            <div class="metric-card__label font-mono">黑洞渲染耗时</div>
+            <div class="metric-card__value font-mono"><span class="metric-card__number">-18.1</span><span class="unit">%</span></div>
+            <div class="metric-card__desc">4K 0°视角平均耗时从 28.17ms降至 23.07ms，平均RGB误差 0.0091/255</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card__label font-mono">体素边长</div>
+            <div class="metric-card__value font-mono"><span class="metric-card__number">0.0625</span><span class="unit">m</span></div>
+            <div class="metric-card__desc">4m区块每轴 65 采样点，GPU/CPU密度差集最大误差 3.72529E-08</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card__label font-mono">单次挖掘耗时</div>
+            <div class="metric-card__value font-mono"><span class="metric-card__number">24.396</span><span class="unit">ms</span></div>
+            <div class="metric-card__desc">Direct3D11 下单次挖掘含网格读回与MeshCollider重建耗时</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-card__label font-mono">可解锁的科普内容</div>
+            <div class="metric-card__value font-mono"><span class="metric-card__number">46</span><span class="unit">页</span></div>
+            <div class="metric-card__desc">交互过程中解锁科普页面，另有 8 项自动检查</div>
+          </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         02 / MODULES：纸白对比区块 — 4 个 CZCIT Unity 开源组件
+    ========================================================== -->
+    <section id="modules" class="section section--modules section-bordered">
+      <div class="section-header">
+          <div class="section-header__index font-mono">从毕设到开源</div>
+          <div class="section-header__main">
+            <h2 class="chapter-type"><span>Unity</span><span>开源组件</span></h2>
+            <p class="section-header__sub">
+            这四个Unity组件来自《问天求索》。仓库里有安装说明和使用示例。
+            </p>
+          </div>
+      </div>
+
+      <div class="modules-grid">
+          <!-- Module 1: GlassUI -->
+          <article class="module-card module-card--lead" data-repo="CZCIT.GlassUI" data-reveal data-target="REPO // GLASS UI">
+            <div class="module-card__top">
+            <h3>曲面玻璃界面</h3>
+            <div class="module-card__meta font-mono"><span>CZCIT.GlassUI</span><span class="repo-meta" data-repo-meta="CZCIT.GlassUI">C# · v26.11.17</span></div>
+            </div>
+            <button type="button" class="module-card__media module-capture ray-diagram" data-lightbox="image" data-src="assets/images/glassui-main-menu.webp" data-caption="《问天求索》实机菜单。黑洞背景透过弧形磨砂面板可见。" aria-label="查看曲面玻璃菜单实机画面">
+            <span class="module-card__media-inner">
+              <img src="assets/images/glassui-main-menu.webp" alt="黑洞前的曲面玻璃菜单，透过面板可以看到后方光环" loading="lazy">
+            </span>
+            </button>
+            <div class="module-card__body">
+            <p>给世界空间里的uGUI面板加上磨砂玻璃效果。<code>CurvedGlassLayout</code>负责弯曲面板网格，XR手柄可以在曲面上点按钮，着色器分别采样左右眼看到的背景。</p>
+            <div class="module-card__footer font-mono">
+              <span>Built-in · uGUI · XRI 2.6.4</span>
+              <a href="https://github.com/BeiWuCN/CZCIT.GlassUI" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+            </div>
+          </article>
+
+          <!-- Module 2: ArmUI -->
+          <article class="module-card" data-repo="CZCIT.ArmUI" data-reveal data-target="REPO // ARM UI">
+            <div class="module-card__top">
+            <h3>手腕停靠面板</h3>
+            <div class="module-card__meta font-mono"><span>CZCIT.ArmUI</span><span class="repo-meta" data-repo-meta="CZCIT.ArmUI">C# · v26.11.17</span></div>
+            </div>
+            <div class="module-card__media">
+            <div class="module-card__media-inner">
+              <video muted loop playsinline poster="assets/images/still-armui.jpg">
+                <source src="assets/videos/arm-ui-demo.mp4" type="video/mp4">
+              </video>
+            </div>
+            </div>
+            <div class="module-card__body">
+            <p>翻转左腕就能看见面板。用右手把它拉出来，可以放在场景里用，拖回左腕附近会自动吸附。面板使用Unity的World Space Canvas。</p>
+            <div class="module-card__footer font-mono">
+              <a href="assets/svg/armui-wristdock.svg" target="_blank" rel="noopener">手腕停靠蓝图 ↗</a>
+              <a href="https://github.com/BeiWuCN/CZCIT.ArmUI" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+            </div>
+          </article>
+
+          <!-- Module 3: TargetUI -->
+          <article class="module-card" data-repo="CZCIT.TargetUI" data-reveal data-target="REPO // TARGET UI">
+            <div class="module-card__top">
+            <h3>视线与准星交互</h3>
+            <div class="module-card__meta font-mono"><span>CZCIT.TargetUI</span><span class="repo-meta" data-repo-meta="CZCIT.TargetUI">C# · v26.11.17</span></div>
+            </div>
+            <!-- 专属 ArmUI 状态机 SVG -->
+            <button type="button" class="module-card__media module-capture ray-diagram" data-lightbox="video" data-src="assets/videos/station-gaze.mp4" data-caption="《问天求索》空间站外景。视线对准舱段时会显示名称与进入提示。" aria-label="播放空间站舱段瞄准演示">
+            <span class="module-card__media-inner">
+              <video muted loop playsinline preload="metadata" poster="assets/images/still-station-gaze.webp">
+                <source src="assets/videos/station-gaze.mp4" type="video/mp4">
+              </video>
+            </span>
+            <span class="media-box__badge">播放瞄准演示</span>
+            </button>
+            <div class="module-card__body">
+            <p>用PC准星或VR头部朝向识别目标，射线会考虑遮挡。瞄到、移开和确认时分别触发<code>OnFocused</code>、<code>OnUnfocused</code>和<code>OnConfirmed</code>，可以接上高亮、动画或其他操作。</p>
+            <div class="module-card__footer font-mono">
+              <span>Unity 3D Physics · uGUI</span>
+              <a href="https://github.com/BeiWuCN/CZCIT.TargetUI" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+            </div>
+          </article>
+
+          <!-- Module 4: SolarGlare -->
+          <article class="module-card" data-repo="CZCIT.SolarGlare" data-reveal data-target="REPO // SOLAR GLARE">
+            <div class="module-card__top">
+            <h3>太阳眩光</h3>
+            <div class="module-card__meta font-mono"><span>CZCIT.SolarGlare</span><span class="repo-meta" data-repo-meta="CZCIT.SolarGlare">C# · v26.11.17</span></div>
+            </div>
+            <div class="module-card__media">
+            <div class="module-card__media-inner">
+              <img src="assets/images/solar-glare-moon.webp" alt="《问天求索》月面场景中的太阳星芒与外圈光晕" loading="lazy">
+            </div>
+            </div>
+            <div class="module-card__body">
+            <p>为Unity方向光绘制星芒、光晕和镜头鬼影。相机会根据光源方向和遮挡更新效果。上图截自《问天求索》的月面实机录像。</p>
+            <div class="module-card__footer font-mono">
+              <span>HLSL · Directional Light</span>
+              <a href="https://github.com/BeiWuCN/CZCIT.SolarGlare" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+            </div>
+          </article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         03 / ARCHIVE：Java 开源模组、省赛奖项与校园数字化
+    ========================================================== -->
+    <section id="archive" class="section section-bordered">
+      <div class="section-header">
+          <div class="section-header__index font-mono">项目归档</div>
+          <div class="section-header__main">
+            <h2 class="chapter-type"><span>模组、</span><span>比赛和社团</span></h2>
+            <p class="section-header__sub">
+            Minecraft 1.21.1 模组移植、PICO VR比赛开发，以及用Minecraft复原校园的社团项目。
+            </p>
+          </div>
+      </div>
+
+      <div class="archive-layout" data-reveal>
+          <!-- 项目索引 -->
+          <div class="archive-list" id="archiveList">
+            <div class="archive-item is-active"
+               data-preview-img="assets/images/mod-thaumic-energistics.png"
+               data-preview-title="Thaumic Energistics: CE (Minecraft 1.21.1 / NeoForge)"
+               data-preview-desc="玩家可以在Applied Energistics 2 的ME网络里存取Thaumaturge源质，用无线终端取用，也可以自动化奥术合成。项目有完整的研究树和中英文文档，开发中会用英文跟进Issue。"
+               data-preview-tag="Minecraft模组 · AE2"
+               data-target="PREVIEW // THAUMIC ENERGISTICS">
+            <span class="archive-item__idx font-mono">A-01</span>
+            <div class="archive-item__main">
+              <h3><button type="button" class="archive-item__select" aria-controls="archivePreview" aria-pressed="true"><span>Thaumic Energistics: CE</span></button></h3>
+              <p>让Thaumaturge的源质接入AE2 网络（1.21.1 NeoForge）</p>
+            </div>
+            <span class="archive-item__badge font-mono" data-repo-stars="Thaumic-Energistics-CE">★ 3 · JAVA</span>
+            <a href="https://github.com/BeiWuCN/Thaumic-Energistics-CE" target="_blank" rel="noopener" class="archive-item__link font-mono">源码 ↗</a>
+            </div>
+
+            <div class="archive-item"
+               data-preview-img="assets/images/mod-forgotten-relics.jpg"
+               data-preview-title="Forgotten Relics Plus — 研究树与遗物系统移植"
+               data-preview-desc="我把神秘时代附属模组移植到了Minecraft 1.21.1（NeoForge 21.1），调整了复杂度 2–8 的研究、饰品法术和Re:Avaritia联动配置，也参与了英文代码评审。"
+               data-preview-tag="Minecraft模组 · NeoForge"
+               data-target="PREVIEW // FORGOTTEN RELICS">
+            <span class="archive-item__idx font-mono">A-02</span>
+            <div class="archive-item__main">
+              <h3><button type="button" class="archive-item__select" aria-controls="archivePreview" aria-pressed="false"><span>Forgotten Relics Plus &amp; Thaumic-Avaritia</span></button></h3>
+              <p>移植到Minecraft 1.21.1，调整研究树与模组联动</p>
+            </div>
+            <span class="archive-item__badge font-mono" data-repo-stars="Forgotten-Relics-Plus">★ 1 · JAVA</span>
+            <a href="https://github.com/BeiWuCN/Forgotten-Relics-Plus" target="_blank" rel="noopener" class="archive-item__link font-mono">源码 ↗</a>
+            </div>
+
+            <div class="archive-item"
+               data-preview-title="2026 江苏省职业技能大赛 · 数字化产品设计与开发（三等奖）"
+               data-preview-desc="比赛现场没有外网。我负责团队的Unity客户端，和负责建模、Maya动画的队友一起调试。在PICO上，输入数值可以生成三维多面体，场景里也有鱼群行为和沿路径触发的事件。"
+               data-preview-tag="职业技能大赛 · PICO VR"
+               data-target="PREVIEW // COMPETITION">
+            <span class="archive-item__idx font-mono">A-03</span>
+            <div class="archive-item__main">
+              <h3><button type="button" class="archive-item__select" aria-controls="archivePreview" aria-pressed="false"><span>江苏省职业技能大赛 · 三等奖</span></button></h3>
+              <p>在PICO VR上做多面体生成、鱼群行为和路径触发</p>
+            </div>
+            <span class="archive-item__badge font-mono">2026</span>
+            <span class="archive-item__link font-mono">PICO VR</span>
+            </div>
+
+            <div class="archive-item"
+               data-preview-img="assets/images/pixel-ccit.jpg"
+               data-preview-title="方块空间协会（筹建发起人）· 《像素常信》高校复原计划"
+               data-preview-desc="我在 2024 年 12 月发起筹建方块空间协会，写了章程，规划建筑和开发分工，设计了团徽并在本地部署社团网站。《像素常信》由不同学院的同学一起在Minecraft里按 1:1 复原校园。"
+               data-preview-tag="校园复原 · Minecraft"
+               data-target="PREVIEW // PIXEL CCIT">
+            <span class="archive-item__idx font-mono">A-04</span>
+            <div class="archive-item__main">
+              <h3><button type="button" class="archive-item__select" aria-controls="archivePreview" aria-pressed="false"><span>方块空间协会 &amp; 《像素常信》</span></button></h3>
+              <p>发起筹建社团，用Minecraft复原校园</p>
+            </div>
+            <span class="archive-item__badge font-mono">2024–2026</span>
+            <span class="archive-item__link font-mono">筹建发起人</span>
+            </div>
+          </div>
+
+          <!-- 所选项目 -->
+          <aside class="archive-preview" id="archivePreview" aria-live="polite">
+            <div class="archive-preview__hud font-mono">
+            <span id="previewTag">Minecraft模组 · AE2</span>
+            <span id="previewIndex">A-01</span>
+            </div>
+            <div class="archive-preview__frame" id="previewFrame">
+            <img id="previewImg" src="assets/images/mod-thaumic-energistics.png" alt="Thaumic Energistics: CE项目预览">
+            </div>
+            <div class="archive-preview__info">
+            <h4 id="previewTitle">Thaumic Energistics: CE (Minecraft 1.21.1 / NeoForge)</h4>
+            <p id="previewDesc">玩家可以在Applied Energistics 2 的ME网络里存取Thaumaturge源质，用无线终端取用，也可以自动化奥术合成。项目有完整的研究树和中英文文档，开发中会用英文跟进Issue。</p>
+            </div>
+          </aside>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         04 / CAPABILITIES & FOOTER：能力矩阵 + 联系终端
+    ========================================================== -->
+    <section id="capabilities" class="section section-bordered">
+      <div class="section-header">
+          <div class="section-header__index font-mono">开发能力</div>
+          <div class="section-header__main">
+            <h2 class="chapter-type"><span>常用技术</span><span>和工具</span></h2>
+          </div>
+      </div>
+
+      <div class="matrix-grid" data-reveal>
+          <div class="matrix-col">
+            <h3 class="font-mono">01 / UNITY &amp; XR</h3>
+            <ul>
+            <li>Unity 2022.3 (Built-in / URP基础)</li>
+            <li>XR Interaction Toolkit (XRI 2.6+)</li>
+            <li>OpenXR / PICO 4 / SteamVR</li>
+            <li>C#脚本架构与PlayableGraph动画控制</li>
+            </ul>
+          </div>
+          <div class="matrix-col">
+            <h3 class="font-mono">02 / GRAPHICS &amp; COMPUTE</h3>
+            <ul>
+            <li>HLSL Shader定制与双眼背景采样</li>
+            <li>Compute Shader GPU并行密度场</li>
+            <li>Marching Cubes动态网格与碰撞同步</li>
+            <li>WPF桌面启动器与安装包分发</li>
+            </ul>
+          </div>
+          <div class="matrix-col">
+            <h3 class="font-mono">03 / 开发工具</h3>
+            <ul>
+            <li>Codex / DeepSeek / Harness辅助开发</li>
+            <li>大模型API接入与本地工具环境搭建</li>
+            <li>编写自动检查脚本，记录性能对比</li>
+            <li>Java 21 / NeoForge模组开发与调试</li>
+            </ul>
+          </div>
+          <div class="matrix-col">
+            <h3 class="font-mono">04 / 设计与协作</h3>
+            <ul>
+            <li>Figma界面原型与信息层级设计</li>
+            <li>Git版本控制与自动化构建脚本</li>
+            <li>在Discord和GitHub上用英文讨论需求、评审代码</li>
+            <li>数字摄影与空间光影控制</li>
+            </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 构成主义收尾页脚 -->
+  <footer class="footer">
+    <div class="footer__inner" data-reveal>
+      <div class="footer__cta">
+        <span class="font-mono footer__kicker">求职方向</span>
+        <h2 class="footer__headline">Unity开发与VR交互</h2>
+      </div>
+
+      <div class="footer__actions">
+        <a href="https://github.com/BeiWuCN" target="_blank" rel="noopener" class="contact-pill" data-target="OPEN // GITHUB">
+          <span class="font-mono contact-pill__k">GITHUB</span>
+          <span class="contact-pill__v font-mono">github.com/BeiWuCN ↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer__bottom font-mono">
+      <span>© 2026 北伍</span>
+    </div>
+  </footer>
+
+  <!-- 高清图片 / 视频 / 矢量蓝图 Lightbox 检视弹窗 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="lightbox__backdrop" id="lightboxCloseBg"></div>
+    <div class="lightbox__panel">
+      <div class="lightbox__bar font-mono">
+        <span id="lightboxCaption">INSPECTOR</span>
+        <button type="button" class="lightbox__close" id="lightboxClose" aria-label="关闭检视器">CLOSE [ESC] ×</button>
+      </div>
+      <div class="lightbox__stage" id="lightboxStage"></div>
+    </div>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
