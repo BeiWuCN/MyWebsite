@@ -31,6 +31,18 @@ initArchive(media.resolve);
 initLightbox(media.resolve);
 initViewport();
 
+const demo = document.querySelector('.wentian-video__poster');
+demo.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  const player = document.createElement('iframe');
+  player.title = '《问天求索》B站实机演示';
+  player.allow = 'autoplay; fullscreen';
+  player.src = demo.dataset.player;
+  demo.replaceWith(player);
+  player.focus();
+});
+
 initOpening(media, {
   onReveal() {
     observeReveals();
