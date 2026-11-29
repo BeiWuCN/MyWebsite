@@ -112,6 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const navHeight = topBar.offsetHeight;
     updateStory(navHeight, sectionLinks.map(({ section }) => section.getBoundingClientRect()));
+    updateFieldStory(navHeight);
     updateMotionLayers();
     updateCaseMarker();
     updateArchiveMarker();
@@ -167,6 +168,37 @@ document.addEventListener('DOMContentLoaded', () => {
     storyTitle.textContent = storyChapters[index][0];
     storyDetail.textContent = storyChapters[index][1];
     decodeText(storyTitle);
+  }
+
+  const fieldStory = document.querySelector('.field-story');
+  const fieldViewer = fieldStory.querySelector('.field-story__viewer');
+  const fieldSteps = [...fieldStory.querySelectorAll('.field-story__step')];
+  const fieldFrames = [...fieldStory.querySelectorAll('.field-story__screen img')];
+  const fieldStoryIndex = document.getElementById('fieldStoryIndex');
+  let activeFieldStep = -1;
+
+  function updateFieldStory(navHeight) {
+    const bounds = fieldStory.getBoundingClientRect();
+    if (bounds.bottom < navHeight || bounds.top > innerHeight) return;
+    const viewer = fieldViewer.getBoundingClientRect();
+    const readingLine = innerWidth <= 700
+      ? viewer.bottom + (innerHeight - viewer.bottom) * .30
+      : navHeight + (innerHeight - navHeight) * .49;
+    const positions = fieldSteps.map((step) => step.getBoundingClientRect());
+    const index = Math.max(0, positions.findLastIndex((position) => position.top <= readingLine));
+    const current = positions[index];
+    const progress = clampUnit((readingLine - current.top) / current.height);
+    fieldStory.style.setProperty('--field-progress', progress.toFixed(3));
+    fieldStory.style.setProperty('--field-top', navHeight + 'px');
+    positions.forEach((position, i) => {
+      const reveal = clampUnit((innerHeight * .95 - position.top) / (innerHeight * .26));
+      fieldSteps[i].style.setProperty('--field-reveal', (1 - (1 - reveal) ** 3).toFixed(3));
+    });
+    if (index === activeFieldStep) return;
+    fieldStory.dataset.direction = index < activeFieldStep ? 'backward' : 'forward';
+    activeFieldStep = index;
+    fieldFrames.forEach((frame, i) => frame.classList.toggle('is-current', i === index));
+    fieldStoryIndex.textContent = '0' + (index + 1) + ' / 03';
   }
 
   document.querySelectorAll('.main-nav a, .hero__actions a[href="#flagship"]').forEach((link) => {
@@ -233,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const navHeight = topBar.offsetHeight;
     const readingHeight = height - navHeight;
     const tickerTop = ticker.getBoundingClientRect().top;
-    ticker.style.setProperty('--ticker-drift', (clampUnit(1 - tickerTop / height) * -65).toFixed(1) + 'px');
+    ticker.style.setProperty('--ticker-visibility', clampUnit((height - tickerTop) / 140).toFixed(2));
     motionTitles.forEach((title) => {
       const box = title.getBoundingClientRect();
       if (box.bottom < navHeight - 100 || box.top > height + 100) return;
@@ -344,7 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
     staggerEls.forEach((el) => io1.observe(el));
     signalFrames.forEach((frame) => signalObserver.observe(frame));
     document.querySelectorAll(
-      '.hero__name > span, .hero__role, .chapter-type > span, .section-header__index, .case-panel h3, .module-card__top h3, .archive-item__select > span, .matrix-col h3, .footer__headline'
+      '.hero__name > span, .hero__role, .chapter-type > span, .section-header__index, .field-story__step h3, .case-panel h3, .module-card__top h3, .archive-item__select > span, .matrix-col h3, .footer__headline'
     ).forEach((target) => typeObserver.observe(target));
   }
 

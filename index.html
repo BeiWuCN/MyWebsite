@@ -147,7 +147,39 @@
       </div>
 
       <!-- 交互式技术拆解切换器 -->
-      <div class="case-tabs" data-reveal>
+      <div class="field-story" aria-label="问天求索实机分镜">
+        <div class="field-story__viewer" aria-hidden="true">
+          <div class="field-story__screen">
+            <img src="assets/images/curved-menu-level.png" alt="">
+            <img src="assets/images/still-mining.jpg" alt="">
+            <img src="assets/images/still-lunar-globe.webp" alt="">
+          </div>
+          <div class="field-story__readout font-mono">
+            <span id="fieldStoryIndex">01 / 03</span>
+            <span>问天求索 · 实机分镜</span>
+          </div>
+        </div>
+        <div class="field-story__steps">
+          <article class="field-story__step">
+            <span class="field-story__index font-mono">01 / 入口</span>
+            <h3>从黑洞前进入展区</h3>
+            <p>黑洞前的曲面菜单是展区入口。用手柄射线选中月面探索，便可进入月球场景。</p>
+          </article>
+          <article class="field-story__step">
+            <span class="field-story__index font-mono">02 / 月岩</span>
+            <h3>挖下第一块月岩</h3>
+            <p>钻头接触矿体后，GPU更新局部密度场，只重建受影响区块的网格与碰撞表面。</p>
+          </article>
+          <article class="field-story__step">
+            <span class="field-story__index font-mono">03 / 月球仪</span>
+            <h3>拿起月球仪看背面</h3>
+            <p>抓住模型绕球心旋转。旁边的潮汐锁定展项可以切换同步自转与不自转，观察两种轨道运动的区别。</p>
+            <a href="#case-details">查看技术拆解 ↓</a>
+          </article>
+        </div>
+      </div>
+
+      <div class="case-tabs" id="case-details" data-reveal>
         <div class="case-tabs__nav" role="tablist" aria-label="问天求索模块拆解">
           <button type="button" class="case-tab is-active" role="tab" aria-selected="true" data-case="curved-ui" data-target="TAB // 01 CURVED UI">
             <span class="font-mono">01</span>
