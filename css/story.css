@@ -133,24 +133,17 @@
   }
   .field-story[data-direction="backward"] { --field-mask: inset(0 24% 0 0); }
   html[data-motion="full"] .field-story__step > * {
-    --field-window: .30;
     --field-depth: 17px;
-    --field-opacity-floor: .64;
-    --field-ink: clamp(0, calc((var(--field-focus, 1) - var(--field-window)) / .49), 1);
-    opacity: calc(var(--field-opacity-floor) + (1 - var(--field-opacity-floor)) * var(--field-ink));
     translate: 0 calc(var(--field-depth) * var(--field-shift, 0));
-    transition: opacity .22s var(--ease-out), translate .26s var(--ease-out);
+    transition: translate .26s var(--ease-out);
   }
   html[data-motion="full"] .field-story__step > .field-story__index {
-    --field-window: .20;
     --field-depth: 9px;
   }
   html[data-motion="full"] .field-story__step > :is(p, a) {
-    --field-window: .39;
     --field-depth: 23px;
   }
   html[data-motion="full"] .field-story__step:focus-within > * {
-    opacity: 1;
     translate: none;
   }
 }
