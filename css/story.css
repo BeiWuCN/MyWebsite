@@ -105,37 +105,12 @@
   background: var(--accent);
 }
 .field-story__step {
-  position: relative;
   min-height: clamp(185px, 28svh, 275px);
   padding: clamp(16px, 2vw, 28px) 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
   border-top: 1px solid var(--border);
-}
-.field-story__step::before {
-  content: '';
-  position: absolute;
-  inset: -1px auto auto 0;
-  width: 52px;
-  height: 2px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.field-story__step.is-current::before { transform: scaleX(1); }
-@media (prefers-reduced-motion: no-preference) {
-  html[data-motion="full"] .field-story__step::before { transition: transform .42s var(--ease-out); }
-  html[data-motion="full"] .field-story__step.is-current > * {
-    animation: field-copy-settle .46s var(--ease-out) both;
-  }
-  html[data-motion="full"] .field-story__step.is-current > h3 { animation-delay: .05s; }
-  html[data-motion="full"] .field-story__step.is-current > :is(p, a) { animation-delay: .11s; }
-  .field-story[data-direction="backward"] { --field-copy-entry: -12px; }
-}
-@keyframes field-copy-settle {
-  from { transform: translateY(var(--field-copy-entry, 12px)); }
-  to { transform: translateY(0); }
 }
 .field-story__index { color: var(--text-secondary); font-size: .83rem; }
 .field-story__step h3 {
