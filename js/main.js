@@ -194,8 +194,11 @@ document.addEventListener('DOMContentLoaded', () => {
     fieldStory.style.setProperty('--field-progress', progress.toFixed(3));
     fieldStory.style.setProperty('--field-top', navHeight + 'px');
     positions.forEach((position, i) => {
-      const reveal = clampUnit((innerHeight * .95 - position.top) / (innerHeight * .26));
-      fieldSteps[i].style.setProperty('--field-reveal', (1 - (1 - reveal) ** 3).toFixed(3));
+      const travel = (position.top + position.height / 2 - readingLine) / position.height;
+      const distance = Math.min(1, Math.abs(travel));
+      const shift = Math.sign(travel) * distance;
+      fieldSteps[i].style.setProperty('--field-focus', (1 - distance).toFixed(3));
+      fieldSteps[i].style.setProperty('--field-shift', shift.toFixed(3));
     });
     if (index === activeFieldStep) return;
     fieldStory.dataset.direction = index < activeFieldStep ? 'backward' : 'forward';
