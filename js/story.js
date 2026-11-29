@@ -53,6 +53,7 @@ export function initStory() {
     fieldStory.dataset.direction = index < activeFieldStep ? 'backward' : 'forward';
     activeFieldStep = index;
     fieldFrames.forEach((frame, i) => frame.classList.toggle('is-current', i === index));
+    fieldSteps.forEach((step, i) => step.classList.toggle('is-current', i === index));
     sceneLinks.forEach((link, i) => {
       if (i === index) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
