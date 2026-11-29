@@ -9,9 +9,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const bootProgress = document.getElementById('bootProgress');
   const bootCount = document.getElementById('bootCount');
   const bootRetry = document.getElementById('bootRetry');
-  const bootCapture = bootScreen.querySelector('.boot-screen__capture');
+  const bootFiles = document.getElementById('bootFiles');
   const bootBands = [...bootScreen.querySelectorAll('.boot-screen__bands > i')];
-  const coverPoster = document.querySelector('#hero video').getAttribute('poster');
   const loadedMedia = new Map();
   const resolveMedia = (path) => loadedMedia.get(path) ?? path;
   const bootBackgrounds = ['cover', 'chapter', 'archive'].map((name) => [
@@ -842,17 +841,13 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     loadedMedia.set(path, url);
-    if (path === coverPoster) {
-      bootCapture.style.setProperty('--boot-poster', 'url("' + url + '")');
-      bootCapture.classList.add('is-ready');
-    }
   }
 
   function updateBootProgress() {
     const progress = Math.floor(loadedMedia.size / mediaPaths.length * 100);
     bootProgress.value = progress;
     bootCount.value = String(progress).padStart(2, '0') + '%';
-    bootScreen.style.setProperty('--boot-completion', progress + '%');
+    bootFiles.textContent = loadedMedia.size + ' / ' + mediaPaths.length;
   }
 
   async function enterPortfolio() {
@@ -905,6 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('body > :is(header, main, footer)').forEach((part) => { part.inert = true; });
   previewVideos.forEach((video) => { video.preload = 'none'; });
   bootRetry.addEventListener('click', enterPortfolio);
+  updateBootProgress();
   decodeText(document.getElementById('bootTitle'), true);
   enterPortfolio();
 });

@@ -1903,8 +1903,18 @@ html[data-boot] .boot-screen {
   background: #0a0b0e;
 }
 .boot-screen__bands i:nth-child(2) {
-  background: linear-gradient(116deg, #0f1014, #0a0b0e 58%);
+  background: #0d0e12;
   border-block: 1px solid #f4f3ef14;
+}
+.boot-screen__bands i:nth-child(2)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #17191e, #17191e) 90% 16% / 17% 16%,
+    linear-gradient(90deg, #14161b, #14161b) 97% 26% / 8% 42%,
+    linear-gradient(90deg, #191b21, #191b21) 11% 85% / 7% 13%;
+  background-repeat: no-repeat;
 }
 .boot-screen__bands i::after {
   content: '';
@@ -1914,29 +1924,16 @@ html[data-boot] .boot-screen {
   background: linear-gradient(transparent 16%, #e6482e89 16% 42%, transparent 42% 71%, #f4f3ef35 71% 87%, transparent 87%);
   opacity: 0;
 }
-.boot-screen__capture {
-  position: absolute;
-  z-index: -1;
-  inset: 12% max(24px, calc((100vw - 1160px) / 2)) 12% 41%;
-  display: flex;
-  justify-content: end;
-  align-items: end;
-  padding: 15px;
-  opacity: 0;
-  border-block: 1px solid #f4f3ef32;
-  background:
-    linear-gradient(90deg, #0c0d11 4%, #0c0d112e 56%, #0c0d1140),
-    linear-gradient(0deg, #0c0d11 2%, transparent 37%),
-    var(--boot-poster, none) 62% center / cover no-repeat;
-}
-.boot-screen__capture.is-ready { opacity: 1; }
-.boot-screen__capture span { color: #c5cad4; font-size: .78rem; }
 .boot-screen__plate {
-  width: min(100%, 470px);
+  width: min(100%, 1000px);
+  margin-inline: auto;
   position: relative;
-  padding: clamp(21px, 4vw, 42px);
-  border-block: 1px solid #f4f3ef38;
-  background: linear-gradient(110deg, #121418f5, #0a0b0ede 78%, #0a0b0e80);
+  padding: clamp(14px, 3vw, 37px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 15px;
+  align-items: end;
+  border-block: 1px solid #f4f3ef36;
 }
 .boot-screen__plate::before,
 .boot-screen__plate::after {
@@ -1950,6 +1947,7 @@ html[data-boot] .boot-screen {
 .boot-screen__plate::after { inset: auto 0 -1px auto; border-left: 0; border-top: 0; }
 .boot-screen__top,
 .boot-screen__readout {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -1957,22 +1955,33 @@ html[data-boot] .boot-screen {
   color: #c5cad4;
   font-size: .875rem;
 }
+.boot-screen__identity {
+  padding-block: clamp(18px, 5vh, 48px);
+}
 .boot-screen__title {
   font-family: var(--font-display);
-  font-size: clamp(4.25rem, 11vw, 9rem);
+  font-size: clamp(3.9rem, 13vw, 11rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -.065em;
-  margin: 18px 0 5px;
+  margin-bottom: 10px;
 }
 .boot-screen__signature {
   color: #c5cad4;
   letter-spacing: .28em;
   font-size: clamp(.85rem, 2vw, 1.15rem);
-  margin-bottom: clamp(25px, 5vh, 50px);
 }
-#bootCount { color: #f4f3ef; font-variant-numeric: tabular-nums; }
+#bootCount {
+  align-self: end;
+  color: #d27c6d;
+  padding-bottom: clamp(18px, 5vh, 48px);
+  font-size: clamp(1.9rem, 7vw, 5.75rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -.07em;
+}
 .boot-screen__progress {
+  grid-column: 1 / -1;
   display: block;
   width: 100%;
   height: 5px;
@@ -1985,7 +1994,7 @@ html[data-boot] .boot-screen {
 .boot-screen__progress::-webkit-progress-bar { background: transparent; }
 .boot-screen__progress::-webkit-progress-value { background: var(--accent); transition: width .14s var(--ease-out); }
 .boot-screen__progress::-moz-progress-bar { background: var(--accent); }
-#bootRetry { margin-top: 20px; color: #f4f3ef; cursor: pointer; }
+#bootRetry { justify-self: start; margin-top: 10px; color: #f4f3ef; cursor: pointer; }
 
 .signal-ticker {
   overflow: hidden;
@@ -2040,27 +2049,22 @@ html[data-boot] .boot-screen {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion="full"] .signal-ticker { opacity: calc(.35 + .65 * var(--ticker-visibility, 1)); }
-  html[data-motion="full"] .boot-screen__capture {
-    clip-path: inset(0 0 0 calc(38% - .38 * var(--boot-completion, 0%)));
-    transition: clip-path .65s var(--ease-out), opacity .6s var(--ease-out);
+  html[data-motion="full"][data-boot="loading"] .boot-screen__plate > :is(.boot-screen__identity, #bootCount) {
+    animation: opening-register .63s var(--ease-out) both;
   }
-  html[data-motion="full"][data-boot="loading"] .boot-screen__plate {
-    animation: opening-register .76s var(--ease-out) both;
-  }
-  html[data-motion="full"][data-boot="opening"] :is(.boot-screen__plate, .boot-screen__capture) {
+  html[data-motion="full"][data-boot="loading"] #bootCount { animation-delay: .12s; }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__plate {
     animation: opening-plate .46s var(--ease-out) both;
   }
-  html[data-motion="full"][data-boot="opening"] .boot-screen__capture {
-    animation-name: opening-capture;
-  }
   html[data-motion="full"][data-boot="opening"] .boot-screen__bands i {
-    animation: opening-band .78s var(--ease-out) both;
+    animation: opening-band .66s var(--ease-out) both;
   }
   html[data-motion="full"][data-boot="opening"] .boot-screen__bands i:first-child {
     --band-end: 100%;
-    animation-delay: .38s;
+    animation-duration: .56s;
   }
-  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i:last-child { animation-delay: .23s; }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i:nth-child(2) { animation-delay: .15s; }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i:last-child { animation-delay: .29s; }
   html[data-motion="full"][data-boot="opening"] .boot-screen__bands i::after { opacity: 1; }
   .boot-screen__bands i:first-child::after { inset-inline: 0 auto; }
 
@@ -2117,15 +2121,13 @@ html[data-boot] .boot-screen {
   to { clip-path: inset(0); translate: 0; opacity: 1; }
 }
 @keyframes opening-plate { to { clip-path: inset(0 100% 0 0); translate: -26px 0; opacity: 0; } }
-@keyframes opening-capture { to { clip-path: inset(0 0 0 100%); translate: 42px 0; opacity: 0; } }
 @keyframes signal-ticker { to { transform: translateX(-50%); } }
 
 @media (max-width: 640px) {
   :root { --story-height: 36px; }
   .story-rail { padding-inline: 16px; font-size: .75rem; }
   .signal-ticker { font-size: .78rem; padding-block: 8px; }
-  .boot-screen__capture { inset: 12% 15px 7% 14%; background-position: center, center, 65% 76%; }
-  .boot-screen__plate { margin-top: -10svh; }
+  .boot-screen__plate { margin-top: -6svh; }
 }
 
 .field-story {
