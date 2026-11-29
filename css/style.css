@@ -1882,18 +1882,61 @@ html[data-boot] .boot-screen {
   position: fixed;
   inset: 0;
   z-index: 1500;
-  place-items: center;
-  padding: 24px;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  padding-inline: max(24px, calc((100vw - 1160px) / 2));
   color: #f4f3ef;
-  background: #0a0b0e;
   cursor: auto;
 }
-.boot-screen__plate {
-  width: min(100%, 535px);
+.boot-screen__bands {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: grid;
+  grid-template-rows: 19% 62% 19%;
+  pointer-events: none;
+}
+.boot-screen__bands i {
   position: relative;
-  padding: clamp(21px, 5vw, 50px);
+  display: block;
+  background: #0a0b0e;
+}
+.boot-screen__bands i:nth-child(2) {
+  background: linear-gradient(116deg, #0f1014, #0a0b0e 58%);
+  border-block: 1px solid #f4f3ef14;
+}
+.boot-screen__bands i::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 3px;
+  background: linear-gradient(transparent 16%, #e6482e89 16% 42%, transparent 42% 71%, #f4f3ef35 71% 87%, transparent 87%);
+  opacity: 0;
+}
+.boot-screen__capture {
+  position: absolute;
+  z-index: -1;
+  inset: 12% max(24px, calc((100vw - 1160px) / 2)) 12% 41%;
+  display: flex;
+  justify-content: end;
+  align-items: end;
+  padding: 15px;
+  opacity: 0;
+  border-block: 1px solid #f4f3ef32;
+  background:
+    linear-gradient(90deg, #0c0d11 4%, #0c0d112e 56%, #0c0d1140),
+    linear-gradient(0deg, #0c0d11 2%, transparent 37%),
+    var(--boot-poster, none) 62% center / cover no-repeat;
+}
+.boot-screen__capture.is-ready { opacity: 1; }
+.boot-screen__capture span { color: #c5cad4; font-size: .78rem; }
+.boot-screen__plate {
+  width: min(100%, 470px);
+  position: relative;
+  padding: clamp(21px, 4vw, 42px);
   border-block: 1px solid #f4f3ef38;
-  background: linear-gradient(110deg, #f4f3ef06, transparent 56%);
+  background: linear-gradient(110deg, #121418f5, #0a0b0ede 78%, #0a0b0e80);
 }
 .boot-screen__plate::before,
 .boot-screen__plate::after {
@@ -1916,25 +1959,31 @@ html[data-boot] .boot-screen {
 }
 .boot-screen__title {
   font-family: var(--font-display);
-  font-size: clamp(4.25rem, 13vw, 9rem);
+  font-size: clamp(4.25rem, 11vw, 9rem);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -.065em;
-  margin: 22px 0 30px;
+  margin: 18px 0 5px;
+}
+.boot-screen__signature {
+  color: #c5cad4;
+  letter-spacing: .28em;
+  font-size: clamp(.85rem, 2vw, 1.15rem);
+  margin-bottom: clamp(25px, 5vh, 50px);
 }
 #bootCount { color: #f4f3ef; font-variant-numeric: tabular-nums; }
 .boot-screen__progress {
   display: block;
   width: 100%;
-  height: 3px;
+  height: 5px;
   margin-top: 10px;
   appearance: none;
   border: 0;
-  background: #24262d;
+  background: repeating-linear-gradient(90deg, #34363e 0 calc(10% - 2px), transparent calc(10% - 2px) 10%);
   color: var(--accent);
 }
-.boot-screen__progress::-webkit-progress-bar { background: #24262d; }
-.boot-screen__progress::-webkit-progress-value { background: var(--accent); transition: width .26s var(--ease-out); }
+.boot-screen__progress::-webkit-progress-bar { background: transparent; }
+.boot-screen__progress::-webkit-progress-value { background: var(--accent); transition: width .14s var(--ease-out); }
 .boot-screen__progress::-moz-progress-bar { background: var(--accent); }
 #bootRetry { margin-top: 20px; color: #f4f3ef; cursor: pointer; }
 
@@ -1991,17 +2040,30 @@ html[data-boot] .boot-screen {
 
 @media (prefers-reduced-motion: no-preference) {
   html[data-motion="full"] .signal-ticker { opacity: calc(.35 + .65 * var(--ticker-visibility, 1)); }
-  html[data-motion="full"][data-boot="opening"] .boot-screen {
-    pointer-events: none;
-    animation: opening-shutter .65s var(--ease-out) both;
-  }
-  html[data-motion="full"][data-boot="opening"] .boot-screen__plate {
-    animation: opening-plate .35s var(--ease-out) both;
+  html[data-motion="full"] .boot-screen__capture {
+    clip-path: inset(0 0 0 calc(38% - .38 * var(--boot-completion, 0%)));
+    transition: clip-path .65s var(--ease-out), opacity .6s var(--ease-out);
   }
   html[data-motion="full"][data-boot="loading"] .boot-screen__plate {
-    background: linear-gradient(110deg, transparent 28%, #f4f3ef08 50%, transparent 72%) 0 0 / 250% 100%;
-    animation: boot-scan 4s var(--ease-out) infinite;
+    animation: opening-register .76s var(--ease-out) both;
   }
+  html[data-motion="full"][data-boot="opening"] :is(.boot-screen__plate, .boot-screen__capture) {
+    animation: opening-plate .46s var(--ease-out) both;
+  }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__capture {
+    animation-name: opening-capture;
+  }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i {
+    animation: opening-band .78s var(--ease-out) both;
+  }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i:first-child {
+    --band-end: 100%;
+    animation-delay: .38s;
+  }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i:last-child { animation-delay: .23s; }
+  html[data-motion="full"][data-boot="opening"] .boot-screen__bands i::after { opacity: 1; }
+  .boot-screen__bands i:first-child::after { inset-inline: 0 auto; }
+
   html[data-motion="full"]:not([data-boot]) .signal-ticker__track {
     animation: signal-ticker 30s linear infinite;
   }
@@ -2049,22 +2111,21 @@ html[data-boot] .boot-screen {
   html[data-motion="full"] .story-rail::after { transition: transform .25s var(--ease-out); }
 }
 
-@keyframes opening-shutter {
-  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 65%, 0 65%, 0 30%, 0 30%); }
-  100% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 65%, 100% 65%, 100% 30%, 100% 30%); }
-  48% { clip-path: polygon(57% 0, 100% 0, 100% 100%, 48% 100%, 48% 65%, 37% 65%, 37% 30%, 57% 30%); }
+@keyframes opening-band { to { transform: translateX(var(--band-end, -100%)); } }
+@keyframes opening-register {
+  from { clip-path: inset(0 45% 0 0); translate: -24px 0; opacity: .4; }
+  to { clip-path: inset(0); translate: 0; opacity: 1; }
 }
-@keyframes opening-plate { to { translate: 30px 0; opacity: 0; } }
-@keyframes boot-scan {
-  0% { background-position: 100% 0; }
-  65%, 100% { background-position: 0 0; }
-}
+@keyframes opening-plate { to { clip-path: inset(0 100% 0 0); translate: -26px 0; opacity: 0; } }
+@keyframes opening-capture { to { clip-path: inset(0 0 0 100%); translate: 42px 0; opacity: 0; } }
 @keyframes signal-ticker { to { transform: translateX(-50%); } }
 
 @media (max-width: 640px) {
   :root { --story-height: 36px; }
   .story-rail { padding-inline: 16px; font-size: .75rem; }
   .signal-ticker { font-size: .78rem; padding-block: 8px; }
+  .boot-screen__capture { inset: 12% 15px 7% 14%; background-position: center, center, 65% 76%; }
+  .boot-screen__plate { margin-top: -10svh; }
 }
 
 .field-story {

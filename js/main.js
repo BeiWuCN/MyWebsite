@@ -9,6 +9,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const bootProgress = document.getElementById('bootProgress');
   const bootCount = document.getElementById('bootCount');
   const bootRetry = document.getElementById('bootRetry');
+  const bootCapture = bootScreen.querySelector('.boot-screen__capture');
+  const bootBands = [...bootScreen.querySelectorAll('.boot-screen__bands > i')];
+  const coverPoster = document.querySelector('#hero video').getAttribute('poster');
   const loadedMedia = new Map();
   const resolveMedia = (path) => loadedMedia.get(path) ?? path;
   const bootBackgrounds = ['cover', 'chapter', 'archive'].map((name) => [
@@ -26,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePreviews() {
     previewVideos.forEach((video) => {
-      if (!root.dataset.boot && root.dataset.motion === 'full' && visibleVideos.has(video)) {
+      if (root.dataset.boot !== 'loading' && root.dataset.motion === 'full' && visibleVideos.has(video)) {
         video.play().catch(() => {});
       } else {
         video.pause();
@@ -531,6 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
     entries.forEach(({ target, isIntersecting }) => {
       if (!isIntersecting) return;
       signalObserver.unobserve(target);
+      if (root.dataset.boot === 'opening' && target.closest('#hero')) return;
       if (!target.closest('.case-panel.anim-in, .archive-preview.is-changing')) reconstructFrame(target);
     });
   }, { threshold: .42 });
@@ -835,12 +839,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
     loadedMedia.set(path, url);
+    if (path === coverPoster) {
+      bootCapture.style.setProperty('--boot-poster', 'url("' + url + '")');
+      bootCapture.classList.add('is-ready');
+    }
   }
 
   function updateBootProgress() {
     const progress = Math.floor(loadedMedia.size / mediaPaths.length * 100);
     bootProgress.value = progress;
     bootCount.value = String(progress).padStart(2, '0') + '%';
+    bootScreen.style.setProperty('--boot-completion', progress + '%');
   }
 
   async function enterPortfolio() {
@@ -873,10 +882,12 @@ document.addEventListener('DOMContentLoaded', () => {
     await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 2000))]);
     bootStatus.textContent = '素材已就绪';
     if (root.dataset.motion === 'full' && motionPreference.matches) {
-      await new Promise((resolve) => setTimeout(resolve, Math.max(0, 780 - (performance.now() - started))));
+      await new Promise((resolve) => setTimeout(resolve, Math.max(150, 780 - (performance.now() - started))));
       root.dataset.boot = 'opening';
       observePageMotion();
-      await new Promise((resolve) => setTimeout(resolve, 650));
+      updatePreviews();
+      await new Promise(requestAnimationFrame);
+      await Promise.allSettled(bootBands.flatMap((band) => band.getAnimations().map((animation) => animation.finished)));
     } else {
       observePageMotion();
     }
