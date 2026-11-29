@@ -26,6 +26,7 @@ export function initStory() {
   const fieldViewer = fieldStory.querySelector('.field-story__viewer');
   const fieldSteps = [...fieldStory.querySelectorAll('.field-story__step')];
   const fieldFrames = [...fieldStory.querySelectorAll('.field-story__screen img')];
+  const sceneLinks = [...fieldStory.querySelectorAll('.field-story__scenes a')];
   const fieldStoryIndex = document.getElementById('fieldStoryIndex');
   let activeFieldStep = -1;
 
@@ -53,6 +54,10 @@ export function initStory() {
     fieldStory.dataset.direction = index < activeFieldStep ? 'backward' : 'forward';
     activeFieldStep = index;
     fieldFrames.forEach((frame, i) => frame.classList.toggle('is-current', i === index));
+    sceneLinks.forEach((link, i) => {
+      if (i === index) link.setAttribute('aria-current', 'step');
+      else link.removeAttribute('aria-current');
+    });
     fieldStoryIndex.textContent = formatIndex(index, fieldSteps.length);
   }
 

@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="css/editorial.css?v=ceaee2a65e6d">
   <link rel="stylesheet" href="css/scroll-effects.css?v=281ed35fef93">
   <link rel="stylesheet" href="css/opening.css?v=8487966b9a05">
-  <link rel="stylesheet" href="css/story.css?v=a8a6861fdeb6">
+  <link rel="stylesheet" href="css/story.css?v=6cf1de54c3db">
   <style>
     .field-story__screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
     .field-story__screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
@@ -167,7 +167,7 @@
 
       <!-- 交互式技术拆解切换器 -->
       <div class="field-story" aria-label="问天求索实机分镜">
-        <div class="field-story__viewer" aria-hidden="true">
+        <div class="field-story__viewer">
           <div class="field-story__screen">
             <img src="assets/images/curved-menu-level.png" alt="">
             <img src="assets/images/still-mining.jpg" alt="">
@@ -177,19 +177,20 @@
             <span id="fieldStoryIndex">01 / 03</span>
             <span>问天求索 · 实机分镜</span>
           </div>
+          <nav class="field-story__scenes" aria-label="实机分镜"><a href="#field-scene-1">曲面菜单</a><a href="#field-scene-2">月岩采掘</a><a href="#field-scene-3">月球仪</a></nav>
         </div>
         <div class="field-story__steps">
-          <article class="field-story__step">
+          <article class="field-story__step" id="field-scene-1">
             <span class="field-story__index font-mono">01 / 入口</span>
             <h3>从黑洞前进入展区</h3>
             <p>黑洞前的曲面菜单是展区入口。用手柄射线选中月面探索，便可进入月球场景。</p>
           </article>
-          <article class="field-story__step">
+          <article class="field-story__step" id="field-scene-2">
             <span class="field-story__index font-mono">02 / 月岩</span>
             <h3>挖下第一块月岩</h3>
             <p>钻头接触矿体后，GPU更新局部密度场，只重建受影响区块的网格与碰撞表面。</p>
           </article>
-          <article class="field-story__step">
+          <article class="field-story__step" id="field-scene-3">
             <span class="field-story__index font-mono">03 / 月球仪</span>
             <h3>拿起月球仪看背面</h3>
             <p>抓住模型绕球心旋转。旁边的潮汐锁定展项可以切换同步自转与不自转，观察两种轨道运动的区别。</p>
@@ -279,16 +280,16 @@
 
           <div class="case-panel__media">
             <div class="blueprint-box" data-lightbox="image" data-src="assets/svg/voxel-mining.svg" data-caption="GPU密度场 · Marching Cubes网格提取 · 仅重建变化区块" data-target="INSPECT // BLUEPRINT">
-              <img src="assets/svg/voxel-mining.svg" alt="体素密度场与GPU采掘原理蓝图">
+              <div class="mining-blueprint"><img src="assets/svg/voxel-mining.svg" alt="体素密度场与GPU采掘原理蓝图"><span class="mining-blueprint__focus" aria-hidden="true"></span></div>
               <div class="blueprint-box__meta font-mono">密度场与网格提取示意 <span>放大查看 ↗</span></div>
             </div>
           </div>
           <div class="case-panel__body case-panel__figure-notes">
             <h4>采掘蓝图怎么看</h4>
             <dl>
-              <div><dt>左侧采样格</dt><dd>钻头把路径附近的采样点从实体改为空气，深色区域是挖出的空腔。</dd></div>
-              <div><dt>中间的三角网格</dt><dd>Marching Cubes沿实体与空气的边界生成三角面，形成挖掘后可见的表面。</dd></div>
-              <div><dt>右上的区块表</dt><dd>红框标出受影响的区块。程序只重建这些区块的显示网格和碰撞体，下一钻就能打在新的表面上。</dd></div>
+              <div tabindex="0"><dt>左侧采样格</dt><dd>钻头把路径附近的采样点从实体改为空气，深色区域是挖出的空腔。</dd></div>
+              <div tabindex="0"><dt>中间的三角网格</dt><dd>Marching Cubes沿实体与空气的边界生成三角面，形成挖掘后可见的表面。</dd></div>
+              <div tabindex="0"><dt>右上的区块表</dt><dd>红框标出受影响的区块。程序只重建这些区块的显示网格和碰撞体，下一钻就能打在新的表面上。</dd></div>
             </dl>
           </div>
         </article>
@@ -724,7 +725,7 @@
         "@portfolio/reticle": "./js/reticle.js?v=2b82f50cf820",
         "@portfolio/reveal": "./js/reveal.js?v=c00446f10e28",
         "@portfolio/scroll-motion": "./js/scroll-motion.js?v=9276fe491e66",
-        "@portfolio/story": "./js/story.js?v=3866c81d9f80",
+        "@portfolio/story": "./js/story.js?v=189e89b77c61",
         "@portfolio/typography": "./js/typography.js?v=19ba99ea5c73",
         "@portfolio/viewport": "./js/viewport.js?v=21fa83ef2565"
       }

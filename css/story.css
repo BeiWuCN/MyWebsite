@@ -105,8 +105,8 @@
   background: var(--accent);
 }
 .field-story__step {
-  min-height: clamp(215px, 38svh, 360px);
-  padding: clamp(20px, 3vw, 43px) 0;
+  min-height: clamp(185px, 28svh, 275px);
+  padding: clamp(16px, 2vw, 28px) 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -135,7 +135,7 @@
   html[data-motion="full"] .field-story__step > * {
     --field-window: .30;
     --field-depth: 17px;
-    --field-opacity-floor: .22;
+    --field-opacity-floor: .64;
     --field-ink: clamp(0, calc((var(--field-focus, 1) - var(--field-window)) / .49), 1);
     opacity: calc(var(--field-opacity-floor) + (1 - var(--field-opacity-floor)) * var(--field-ink));
     translate: 0 calc(var(--field-depth) * var(--field-shift, 0));
@@ -165,8 +165,42 @@
     margin-bottom: 0;
   }
   .field-story__screen { max-height: 30svh; }
-  .field-story__step { min-height: clamp(182px, 32svh, 275px); padding-block: 20px 24px; }
-  html[data-motion="full"] .field-story__step > * { --field-opacity-floor: .48; }
+  .field-story__step { min-height: clamp(155px, 26svh, 225px); padding-block: 16px 20px; scroll-margin-top: 32svh; }
+}
+
+.field-story__scenes { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--border); }
+.field-story__scenes a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px;
+  font-size: .82rem;
+  color: var(--text-secondary);
+}
+.field-story__scenes a + a { border-left: 1px solid var(--border); }
+.field-story__scenes a:is(:hover, :focus-visible, [aria-current="step"]) {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.mining-blueprint { position: relative; }
+.mining-blueprint img { width: 100%; }
+.mining-blueprint__focus {
+  position: absolute;
+  inset: var(--blueprint-focus, 0);
+  opacity: var(--blueprint-ink, 0);
+  outline: 2px solid #b92f1c;
+  background: #e6482e15;
+  pointer-events: none;
+}
+#case-voxel-mining:has(.case-panel__figure-notes dl > div:is(:hover, :focus-visible)) { --blueprint-ink: 1; }
+#case-voxel-mining:has(.case-panel__figure-notes dl > div:nth-child(1):is(:hover, :focus-visible)) { --blueprint-focus: 35% 57% 34% 16%; }
+#case-voxel-mining:has(.case-panel__figure-notes dl > div:nth-child(2):is(:hover, :focus-visible)) { --blueprint-focus: 30% 34% 48% 45%; }
+#case-voxel-mining:has(.case-panel__figure-notes dl > div:nth-child(3):is(:hover, :focus-visible)) { --blueprint-focus: 17% 17% 64% 65%; }
+.case-panel__figure-notes dl > div:is(:hover, :focus-visible) {
+  background: var(--bg-card);
+  box-shadow: inset 3px 0 var(--accent);
 }
 .wentian-video__screening {
   border: 1px solid var(--border-strong);
