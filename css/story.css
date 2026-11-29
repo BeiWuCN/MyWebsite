@@ -215,7 +215,29 @@
   padding: 12px clamp(12px, 2.5vw, 28px);
   color: var(--text-secondary);
 }
-.wentian-video__external { color: var(--text); text-decoration: underline; text-underline-offset: .3em; }
+.wentian-video__external {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 44px;
+  padding: 8px 16px;
+  background: #e6482e;
+  color: #0a0b0e;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.wentian-video__external:is(:hover, :focus-visible) { background: #ff795f; }
+.wentian-video__external:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.wentian-video__external:active { background: #df482e; border-color: #0a0b0e; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="full"] .wentian-video__external,
+  html[data-motion="full"] .wentian-video__external > span {
+    transition: background-color .18s ease-out, transform .18s ease-out;
+  }
+  html[data-motion="full"] .wentian-video__external:is(:hover, :focus-visible) > span { transform: translate(2px, -2px); }
+  html[data-motion="full"] .wentian-video__external:active { transform: translateY(2px); }
+}
 @media (max-width: 640px) {
   .wentian-video__caption, .wentian-video__play { font-size: .8rem; }
 }
