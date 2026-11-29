@@ -1,0 +1,154 @@
+/* Scroll position drives the same typography and print details in either direction. */
+.type-surface { position: relative; }
+.type-echo, .media-transfer { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="full"] .type-echo {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: var(--accent);
+    opacity: var(--type-echo, 0);
+    text-wrap: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    --echo-line: clamp(0%, calc(var(--type-pass, 0) * 146% - 8% + var(--echo-offset)), 100%);
+    clip-path: inset(var(--echo-line) 0 max(0%, calc(94% - var(--echo-line))) 0);
+    transform: translateX(var(--type-kick, 0px));
+  }
+  html[data-motion="full"] :is(#flagship, #modules, #archive, #capabilities)::before {
+    translate: 0 calc((var(--print-travel, 1) - 1) * var(--print-depth, 52px));
+  }
+  #archive { --print-depth: -38px; }
+  #capabilities { --print-depth: 32px; }
+
+  html[data-motion="full"] .motion-frame > .frame-scope {
+    --sweep-red: color-mix(in srgb, #a63b2d calc(var(--sweep-strength, 0) * 100%), transparent);
+    --sweep-gray: color-mix(in srgb, #aaa398 calc(var(--sweep-strength, 0) * 38%), transparent);
+    background:
+      linear-gradient(90deg, transparent, var(--sweep-red) 17%, var(--sweep-red) 71%, transparent) 0 var(--frame-sweep, 50%) / 18% 1px,
+      linear-gradient(90deg, transparent, var(--sweep-gray) 52%, transparent) 54% var(--frame-sweep, 50%) / 38% 1px,
+      linear-gradient(90deg, transparent, var(--sweep-red) 28%, transparent) 100% var(--frame-sweep, 50%) / 13% 1px;
+    background-repeat: no-repeat;
+  }
+
+  html[data-motion="full"] .media-transfer {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    animation: transfer-envelope .68s linear both;
+  }
+  .media-transfer[data-direction="backward"] { scale: -1 1; }
+  .media-transfer[data-direction="backward"] canvas { scale: -1 1; }
+  .media-handoff {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: transfer-segments .60s cubic-bezier(.55, .04, .21, 1) both;
+  }
+  .media-transfer::before,
+  .media-transfer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 62%, transparent) 76%, transparent) 0 27% / 34% 1px,
+      linear-gradient(90deg, transparent, #b8b1a044 54%, transparent) 27% 69% / 40% 2px,
+      linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent) 70%, transparent) 8% 81% / 19% 1px;
+    background-repeat: no-repeat;
+    animation: transfer-traces .58s cubic-bezier(.2, .67, .3, 1) both;
+  }
+  .media-transfer::after {
+    inset-block: 14% 9%;
+    animation-delay: .08s;
+    opacity: .5;
+  }
+  html[data-motion="full"] .case-panel.anim-in h3,
+  html[data-motion="full"] .archive-preview.is-changing .archive-preview__info h4 {
+    animation: transfer-heading .62s cubic-bezier(.16, .68, .27, 1) .10s both;
+  }
+  html[data-motion="full"] .archive-preview.is-changing .archive-preview__info p {
+    animation: detail-arrive .48s var(--ease-expo) .22s both;
+  }
+  html[data-motion="full"] .archive-preview.is-changing :is(#previewTag, #previewIndex) {
+    animation: transfer-heading .48s var(--ease-expo) both;
+  }
+
+  @media (max-width: 640px) {
+    html[data-motion="full"] :is(#flagship, #modules, #archive, #capabilities)::before {
+      translate: 0 calc((var(--print-travel, 1) - 1) * 22px);
+    }
+  }
+}
+
+@keyframes transfer-envelope {
+  0%, 76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes transfer-segments {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 71%, 0 71%, 0 32%, 0 32%); }
+  40% { clip-path: polygon(21% 0, 100% 0, 100% 100%, 39% 100%, 39% 71%, 12% 71%, 12% 32%, 21% 32%); }
+  75% { clip-path: polygon(80% 0, 100% 0, 100% 100%, 86% 100%, 86% 71%, 63% 71%, 63% 32%, 80% 32%); }
+  100% { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 71%, 100% 71%, 100% 32%, 100% 32%); }
+}
+@keyframes transfer-traces {
+  from { transform: translateX(-42%); opacity: 0; }
+  25% { opacity: .8; }
+  to { transform: translateX(84%); opacity: 0; }
+}
+@keyframes transfer-heading {
+  from { clip-path: inset(13% 39% 18% 0); translate: -7px 9px; opacity: .55; }
+  35% { clip-path: inset(0 12% 0 0); }
+  to { clip-path: inset(0); translate: 0; opacity: 1; }
+}
+
+.decode-target { position: relative; }
+.decode-overlay { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="full"] .is-decoding {
+    -webkit-text-fill-color: transparent;
+  }
+  html[data-motion="full"] .is-decoding > .type-echo { opacity: 0; }
+  html[data-motion="full"] .is-decoding > .decode-overlay {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: clip;
+    color: var(--decode-ink);
+    -webkit-text-fill-color: currentColor;
+    text-align: inherit;
+    text-wrap: inherit;
+  }
+  .decode-word { white-space: nowrap; }
+  .decode-cell { display: inline-block; position: relative; }
+  .decode-packet {
+    position: absolute;
+    inset: .16em .035em .14em;
+    display: grid;
+    place-items: center;
+    font: 600 .62em/1 var(--font-mono);
+    color: var(--accent);
+    background: currentColor;
+  }
+  .decode-packet[data-phase="scramble"] { background: none; }
+  .decode-packet[data-phase="clear"] { display: none; }
+  .decode-cell:has(.decode-packet:not([data-phase="clear"])) { -webkit-text-fill-color: transparent; }
+  .decode-packet { -webkit-text-fill-color: currentColor; }
+
+  html[data-motion="full"] [data-reveal],
+  html[data-motion="full"] [data-stagger] > * {
+    transition-timing-function: var(--ease-out);
+  }
+  html[data-motion="full"] .section-header__sub {
+    translate: 0 calc(14px * (1 - var(--story-reveal, 1)));
+    opacity: calc(.24 + .76 * var(--story-reveal, 1));
+  }
+}

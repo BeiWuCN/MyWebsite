@@ -57,3 +57,8 @@ html[data-theme="paper"] {
   --module-muted: #636872;
   --module-border: rgba(17, 18, 22, 0.15);
 }
+
+:root {
+  --ease-out: cubic-bezier(.21, .72, .26, 1);
+  --story-height: 42px;
+}

@@ -11,8 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="css/tokens.css?v=5453fa93de56">
-  <link rel="stylesheet" href="css/style.css?v=a392019dae7e">
+  <link rel="stylesheet" href="css/tokens.css?v=885c8badae34">
+  <link rel="stylesheet" href="css/base.css?v=5864b7fdf576">
+  <link rel="stylesheet" href="css/components.css?v=5bccde1fad11">
+  <link rel="stylesheet" href="css/layout.css?v=c1a9750c68f9">
+  <link rel="stylesheet" href="css/interaction.css?v=343cc35a9a38">
+  <link rel="stylesheet" href="css/editorial.css?v=ceaee2a65e6d">
+  <link rel="stylesheet" href="css/scroll-effects.css?v=281ed35fef93">
+  <link rel="stylesheet" href="css/opening.css?v=8487966b9a05">
+  <link rel="stylesheet" href="css/story.css?v=8fddfd6a4e7d">
   <style>
     .field-story__screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
     .field-story__screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
@@ -146,7 +153,7 @@
     <!-- =========================================================
          01 / FLAGSHIP CASE：《问天求索》航天科普 VR 毕业设计
     ========================================================== -->
-    <section id="flagship" class="section section-bordered">
+    <section id="flagship" class="section section-bordered" data-story-title="问天求索" data-story-detail="实机与技术拆解">
       <div class="section-header">
         <div class="section-header__index font-mono">毕业设计 · UNITY / OPENXR</div>
         <div class="section-header__main">
@@ -399,7 +406,7 @@
     <!-- =========================================================
          02 / MODULES：纸白对比区块 — 4 个 CZCIT Unity 开源组件
     ========================================================== -->
-    <section id="modules" class="section section--modules section-bordered">
+    <section id="modules" class="section section--modules section-bordered" data-story-title="开源组件" data-story-detail="从毕设到Unity组件">
       <div class="section-header">
           <div class="section-header__index font-mono">从毕设到开源</div>
           <div class="section-header__main">
@@ -502,7 +509,7 @@
     <!-- =========================================================
          03 / ARCHIVE：Java 开源模组、省赛奖项与校园数字化
     ========================================================== -->
-    <section id="archive" class="section section-bordered">
+    <section id="archive" class="section section-bordered" data-story-title="其他项目" data-story-detail="模组、比赛和社团">
       <div class="section-header">
           <div class="section-header__index font-mono">项目归档</div>
           <div class="section-header__main">
@@ -596,7 +603,7 @@
     <!-- =========================================================
          04 / CAPABILITIES & FOOTER：能力矩阵 + 联系终端
     ========================================================== -->
-    <section id="capabilities" class="section section-bordered">
+    <section id="capabilities" class="section section-bordered" data-story-title="技术栈" data-story-detail="开发工具与技术">
       <div class="section-header">
           <div class="section-header__index font-mono">开发能力</div>
           <div class="section-header__main">
@@ -678,6 +685,28 @@
     </div>
   </div>
 
-  <script src="js/main.js?v=e8b5b4eddfe9" onerror="delete document.documentElement.dataset.boot; document.documentElement.dataset.motion='reduced'"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "@portfolio/archive": "./js/archive.js?v=19298f501963",
+        "@portfolio/case-tabs": "./js/case-tabs.js?v=6468c72c4c94",
+        "@portfolio/lightbox": "./js/lightbox.js?v=7ccf3ed308b5",
+        "@portfolio/media-motion": "./js/media-motion.js?v=7ed4bd63dce7",
+        "@portfolio/navigation": "./js/navigation.js?v=7eb6a77dacef",
+        "@portfolio/opening": "./js/opening.js?v=5529d822a649",
+        "@portfolio/page-media": "./js/page-media.js?v=c0009388f458",
+        "@portfolio/preferences": "./js/preferences.js?v=c51b91a1fd2d",
+        "@portfolio/preview-video": "./js/preview-video.js?v=30c16354bdac",
+        "@portfolio/repo-metadata": "./js/repo-metadata.js?v=36a046a34090",
+        "@portfolio/reticle": "./js/reticle.js?v=2b82f50cf820",
+        "@portfolio/reveal": "./js/reveal.js?v=c00446f10e28",
+        "@portfolio/scroll-motion": "./js/scroll-motion.js?v=9276fe491e66",
+        "@portfolio/story": "./js/story.js?v=3866c81d9f80",
+        "@portfolio/typography": "./js/typography.js?v=19ba99ea5c73",
+        "@portfolio/viewport": "./js/viewport.js?v=21fa83ef2565"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js?v=7eda4cd35e32" onerror="delete document.documentElement.dataset.boot; document.documentElement.dataset.motion='reduced'"></script>
 </body>
 </html>
