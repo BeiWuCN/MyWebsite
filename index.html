@@ -13,8 +13,21 @@
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/style.css">
+  <script>document.documentElement.dataset.boot = 'loading';</script>
 </head>
 <body>
+  <div class="boot-screen" id="bootScreen" aria-labelledby="bootTitle">
+    <div class="boot-screen__plate">
+      <div class="boot-screen__top font-mono"><span>BEIWUCN</span><span>作品集</span></div>
+      <p class="boot-screen__title" id="bootTitle" data-decode>北伍</p>
+      <div class="boot-screen__readout font-mono">
+        <span id="bootStatus" role="status">正在加载作品素材</span>
+        <output id="bootCount" aria-hidden="true">00%</output>
+      </div>
+      <progress class="boot-screen__progress" id="bootProgress" max="100" value="0" aria-label="素材加载进度"></progress>
+      <button class="ctrl-btn" id="bootRetry" type="button" hidden>重试加载</button>
+    </div>
+  </div>
   <!-- 极轻微胶片/印刷颗粒层：增强图形现实主义材质触感 -->
   <div class="grain-overlay" aria-hidden="true"></div>
 
@@ -90,7 +103,7 @@
             </div>
             <div class="viewport-frame__screen">
               <video
-                class="viewport-frame__media"
+                class="viewport-frame__media" preload="none"
                 muted
                 loop
                 playsinline
@@ -105,6 +118,19 @@
         </div>
       </div>
     </section>
+
+    <div class="signal-ticker" aria-hidden="true">
+      <div class="signal-ticker__track font-mono">
+        <span>问天求索<b></b>UNITY 2022.3<b></b>月面实机<b></b>OPENXR · PICO 4<b></b>GPU体素采掘<b></b>CZCIT开源组件<b></b></span>
+        <span>问天求索<b></b>UNITY 2022.3<b></b>月面实机<b></b>OPENXR · PICO 4<b></b>GPU体素采掘<b></b>CZCIT开源组件<b></b></span>
+      </div>
+    </div>
+
+    <div class="story-rail font-mono" aria-hidden="true">
+      <span id="storyIndex">01 / 04</span>
+      <span id="storyTitle">问天求索</span>
+      <span id="storyDetail">实机与技术拆解</span>
+    </div>
 
     <!-- =========================================================
          01 / FLAGSHIP CASE：《问天求索》航天科普 VR 毕业设计
@@ -153,7 +179,7 @@
         <article class="case-panel is-active" id="case-curved-ui">
           <div class="case-panel__media">
             <button type="button" class="media-box ray-diagram" data-lightbox="video" data-src="assets/videos/curved-menu-interaction.mp4" data-caption="《问天求索》实机录屏。用手柄射线操作黑洞前的曲面菜单，从空间站切换到月球展区。" aria-label="播放曲面菜单实机操作">
-              <video muted loop playsinline preload="metadata" poster="assets/images/curved-menu-level.png">
+              <video preload="none" muted loop playsinline poster="assets/images/curved-menu-level.png">
                 <source src="assets/videos/curved-menu-interaction.mp4" type="video/mp4">
               </video>
               <span class="media-box__badge">播放曲面菜单操作</span>
@@ -179,7 +205,7 @@
         <article class="case-panel" id="case-voxel-mining">
           <div class="case-panel__media">
             <div class="media-box" data-lightbox="video" data-src="assets/videos/lunar-mining.mp4" data-caption="Marching Cubes GPU密度场实时月岩采掘实机演示" data-target="PLAY // FULLSCREEN">
-              <video muted loop playsinline poster="assets/images/still-mining.jpg">
+              <video preload="none" muted loop playsinline poster="assets/images/still-mining.jpg">
                 <source src="assets/videos/lunar-mining.mp4" type="video/mp4">
               </video>
               <span class="media-box__badge font-mono">播放月岩采掘演示</span>
@@ -220,7 +246,7 @@
         <article class="case-panel" id="case-crater-tidal">
           <div class="case-panel__media">
             <div class="media-box" data-lightbox="video" data-src="assets/videos/crater-throw.mp4" data-caption="陨石远程投掷与局部高度场浅碗坑形实时生成" data-target="PLAY // FULLSCREEN">
-              <video muted loop playsinline poster="assets/images/still-crater-throw.webp">
+              <video preload="none" muted loop playsinline poster="assets/images/still-crater-throw.webp">
                 <source src="assets/videos/crater-throw.mp4" type="video/mp4">
               </video>
               <span class="media-box__badge font-mono">播放陨石撞击演示</span>
@@ -244,7 +270,7 @@
         <article class="case-panel" id="case-lunar-globe">
           <div class="case-panel__media">
             <button type="button" class="media-box lunar-globe-preview" data-lightbox="video" data-src="assets/videos/lunar-globe.mp4" data-caption="月球仪实机演示 · 手柄抓住并旋转月球模型" aria-label="播放月球仪操作演示">
-              <video muted loop playsinline preload="metadata" poster="assets/images/still-lunar-globe.webp">
+              <video preload="none" muted loop playsinline poster="assets/images/still-lunar-globe.webp">
                 <source src="assets/videos/lunar-globe.mp4" type="video/mp4">
               </video>
               <span class="media-box__badge font-mono">播放月球仪操作演示</span>
@@ -284,7 +310,7 @@
         <article class="case-panel" id="case-wrist-dock">
           <div class="case-panel__media">
             <div class="media-box" data-lightbox="video" data-src="assets/videos/arm-ui-demo.mp4" data-caption="VR展台控制面板与手腕停靠演示" data-target="PLAY // WRIST DOCK">
-              <video muted loop playsinline poster="assets/images/still-armui.jpg">
+              <video preload="none" muted loop playsinline poster="assets/images/still-armui.jpg">
                 <source src="assets/videos/arm-ui-demo.mp4" type="video/mp4">
               </video>
               <span class="media-box__badge font-mono">播放手腕停靠演示</span>
@@ -322,6 +348,7 @@
             <div class="metric-card__value font-mono"><span class="metric-card__number">46</span><span class="unit">页</span></div>
             <div class="metric-card__desc">交互过程中解锁科普页面，另有 8 项自动检查</div>
           </div>
+        </div>
       </div>
 
     </section>
@@ -369,7 +396,7 @@
             </div>
             <div class="module-card__media">
             <div class="module-card__media-inner">
-              <video muted loop playsinline poster="assets/images/still-armui.jpg">
+              <video preload="none" muted loop playsinline poster="assets/images/still-armui.jpg">
                 <source src="assets/videos/arm-ui-demo.mp4" type="video/mp4">
               </video>
             </div>
@@ -392,7 +419,7 @@
             <!-- 专属 ArmUI 状态机 SVG -->
             <button type="button" class="module-card__media module-capture ray-diagram" data-lightbox="video" data-src="assets/videos/station-gaze.mp4" data-caption="《问天求索》空间站外景。视线对准舱段时会显示名称与进入提示。" aria-label="播放空间站舱段瞄准演示">
             <span class="module-card__media-inner">
-              <video muted loop playsinline preload="metadata" poster="assets/images/still-station-gaze.webp">
+              <video preload="none" muted loop playsinline poster="assets/images/still-station-gaze.webp">
                 <source src="assets/videos/station-gaze.mp4" type="video/mp4">
               </video>
             </span>
@@ -608,6 +635,6 @@
     </div>
   </div>
 
-  <script src="js/main.js"></script>
+  <script src="js/main.js" onerror="delete document.documentElement.dataset.boot; document.documentElement.dataset.motion='reduced'"></script>
 </body>
 </html>

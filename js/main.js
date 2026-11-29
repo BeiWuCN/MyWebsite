@@ -4,6 +4,16 @@
  */
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.documentElement;
+  const bootScreen = document.getElementById('bootScreen');
+  const bootStatus = document.getElementById('bootStatus');
+  const bootProgress = document.getElementById('bootProgress');
+  const bootCount = document.getElementById('bootCount');
+  const bootRetry = document.getElementById('bootRetry');
+  const loadedMedia = new Map();
+  const resolveMedia = (path) => loadedMedia.get(path) ?? path;
+  const bootBackgrounds = ['cover', 'chapter', 'archive'].map((name) => [
+    '--print-' + name, 'assets/images/background-' + name + '-print.webp'
+  ]);
 
   /* =========================================================================
      1. 主题 & 动效档位（本地存储记忆）
@@ -16,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function updatePreviews() {
     previewVideos.forEach((video) => {
-      if (root.dataset.motion === 'full' && visibleVideos.has(video)) {
+      if (!root.dataset.boot && root.dataset.motion === 'full' && visibleVideos.has(video)) {
         video.play().catch(() => {});
       } else {
         video.pause();
@@ -100,6 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
     scrollBar.style.transform = 'scaleX(' + progress + ')';
 
+    const navHeight = topBar.offsetHeight;
+    updateStory(navHeight, sectionLinks.map(({ section }) => section.getBoundingClientRect()));
     updateMotionLayers();
     updateCaseMarker();
     updateArchiveMarker();
@@ -131,6 +143,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollState);
   }
 
+  const storyRail = document.querySelector('.story-rail');
+  const storyIndex = document.getElementById('storyIndex');
+  const storyTitle = document.getElementById('storyTitle');
+  const storyDetail = document.getElementById('storyDetail');
+  const storyChapters = [
+    ['问天求索', '实机与技术拆解'],
+    ['开源组件', '从毕设到Unity组件'],
+    ['其他项目', '模组、比赛和社团'],
+    ['技术栈', '开发工具与技术']
+  ];
+  let currentChapter = -1;
+
+  function updateStory(navHeight, sections) {
+    const readingLine = navHeight + innerHeight * .27;
+    const index = Math.max(0, sections.findLastIndex((box) => box.top <= readingLine));
+    const box = sections[index];
+    storyRail.style.setProperty('--story-top', navHeight + 'px');
+    storyRail.style.setProperty('--story-progress', clampUnit((readingLine - box.top) / box.height));
+    if (index === currentChapter) return;
+    currentChapter = index;
+    storyIndex.textContent = '0' + (index + 1) + ' / 04';
+    storyTitle.textContent = storyChapters[index][0];
+    storyDetail.textContent = storyChapters[index][1];
+    decodeText(storyTitle);
+  }
+
   document.querySelectorAll('.main-nav a, .hero__actions a[href="#flagship"]').forEach((link) => {
     link.addEventListener('click', () => {
       pendingSection = document.querySelector(link.hash);
@@ -151,6 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const motionFrames = [...document.querySelectorAll('.viewport-frame__screen, .case-panel__media > .media-box, .module-card__media, .archive-preview__frame')];
   const motionSections = [...document.querySelectorAll('main .section, .footer')];
   const chapterHeaders = [...document.querySelectorAll('main .section-header')];
+  const ticker = document.querySelector('.signal-ticker');
   const motionTextRows = [...document.querySelectorAll('.hero__stack, .case-panel .tag-row, .module-card__meta, .archive-item__main')];
   const motionTitles = [...document.querySelectorAll('.chapter-type, .hero__role, .module-card__top, .footer__headline')];
   motionTitles.forEach((title) => {
@@ -172,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let scrollEnergy = 0;
 
   function updateMotionLayers() {
-    if (root.dataset.motion !== 'full' || !motionPreference.matches) {
+    if (root.dataset.boot === 'loading' || root.dataset.motion !== 'full' || !motionPreference.matches) {
       lastScrollY = window.scrollY;
       scrollEnergy = 0;
       return;
@@ -193,6 +232,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const textPositions = motionTextRows.map((row) => [row, row.getBoundingClientRect()]).filter(([, box]) => box.height);
     const navHeight = topBar.offsetHeight;
     const readingHeight = height - navHeight;
+    const tickerTop = ticker.getBoundingClientRect().top;
+    ticker.style.setProperty('--ticker-drift', (clampUnit(1 - tickerTop / height) * -65).toFixed(1) + 'px');
     motionTitles.forEach((title) => {
       const box = title.getBoundingClientRect();
       if (box.bottom < navHeight - 100 || box.top > height + 100) return;
@@ -208,6 +249,8 @@ document.addEventListener('DOMContentLoaded', () => {
       header.style.setProperty('--chapter-travel', travel.toFixed(3));
       header.style.setProperty('--chapter-edge', Math.abs(travel).toFixed(3));
       header.style.setProperty('--chapter-inertia', scrollEnergy.toFixed(3));
+      const entrance = clampUnit((height * .93 - box.top) / (height * .32));
+      header.style.setProperty('--story-reveal', (1 - (1 - entrance) ** 3).toFixed(3));
     });
     textPositions.forEach(([row, box]) => {
       const travel = Math.max(-1, Math.min(1, (box.top + box.height * .5 - height * .57) / (height * .44)));
@@ -231,6 +274,78 @@ document.addEventListener('DOMContentLoaded', () => {
         section.style.setProperty('--print-travel', entry.toFixed(3));
       }
     });
+  }
+
+  const decodeGlyphs = '7A2X0+/%測界線月位回';
+  const decodeSegments = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+  function decodeText(target, duringBoot = false) {
+    if (root.dataset.motion !== 'full' || !motionPreference.matches || (root.dataset.boot === 'loading' && !duringBoot)) return;
+    target.querySelectorAll(':scope > .decode-overlay').forEach((layer) => layer.remove());
+    const overlay = document.createElement('span');
+    overlay.className = 'decode-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    target.classList.remove('is-decoding');
+    overlay.style.setProperty('--decode-ink', getComputedStyle(target).color);
+    const label = [...target.childNodes]
+      .filter((node) => !node.classList?.contains('type-echo'))
+      .map((node) => node.textContent).join('');
+    const glyphs = [];
+    label.split(/(\s+)/).forEach((word) => {
+      if (!word.trim()) return overlay.append(word);
+      const run = document.createElement('span');
+      run.className = 'decode-word';
+      for (const { segment } of decodeSegments.segment(word)) {
+        const cell = document.createElement('span');
+        const packet = document.createElement('span');
+        cell.className = 'decode-cell';
+        cell.textContent = segment;
+        packet.className = 'decode-packet';
+        cell.append(packet);
+        run.append(cell);
+        glyphs.push({ packet, delay: glyphs.length * 23 + Math.random() * 75 });
+      }
+      overlay.append(run);
+    });
+    target.classList.add('decode-target', 'is-decoding');
+    target.append(overlay);
+    const start = performance.now();
+    let lastFrame = -1;
+    function render(now) {
+      if (!overlay.isConnected) return;
+      const elapsed = now - start;
+      if (elapsed > Math.min(glyphs.length, 22) * 23 + 490 || root.dataset.motion !== 'full' || !motionPreference.matches) {
+        overlay.remove();
+        target.classList.remove('is-decoding');
+        return;
+      }
+      const tick = Math.floor(elapsed / 76);
+      if (tick !== lastFrame) {
+        lastFrame = tick;
+        glyphs.forEach(({ packet, delay }) => {
+          const time = elapsed - Math.min(delay, 525);
+          packet.dataset.phase = time < 100 ? 'block' : time < 350 ? 'scramble' : 'clear';
+          if (packet.dataset.phase === 'scramble') packet.textContent = decodeGlyphs[Math.floor(Math.random() * decodeGlyphs.length)];
+          else packet.textContent = '';
+        });
+      }
+      requestAnimationFrame(render);
+    }
+    requestAnimationFrame(render);
+  }
+
+  const typeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) decodeText(target);
+    });
+  }, { threshold: .45, rootMargin: '-12% 0px -3% 0px' });
+
+  function observePageMotion() {
+    revealEls.forEach((el) => io1.observe(el));
+    staggerEls.forEach((el) => io1.observe(el));
+    signalFrames.forEach((frame) => signalObserver.observe(frame));
+    document.querySelectorAll(
+      '.hero__name > span, .hero__role, .chapter-type > span, .section-header__index, .case-panel h3, .module-card__top h3, .archive-item__select > span, .matrix-col h3, .footer__headline'
+    ).forEach((target) => typeObserver.observe(target));
   }
 
   motionFrames.forEach((frame) => {
@@ -387,7 +502,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!target.closest('.case-panel.anim-in, .archive-preview.is-changing')) reconstructFrame(target);
     });
   }, { threshold: .42 });
-  signalFrames.forEach((frame) => signalObserver.observe(frame));
 
   const revealEls  = document.querySelectorAll('[data-reveal]');
   const staggerEls = document.querySelectorAll('[data-stagger]');
@@ -427,8 +541,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { threshold: 0.05, rootMargin: '0px 0px -20px 0px' });
 
-  revealEls.forEach((el) => io1.observe(el));
-  staggerEls.forEach((el) => io1.observe(el));
 
   /* =========================================================================
      5. TargetUI 准星光标 — 物理弹簧惯性 (lerp + spring)
@@ -537,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function activateArchive(item) {
     const selection = ++archiveSelection;
     if (item.classList.contains('is-active')) return;
-    const src = item.dataset.previewImg;
+    const src = resolveMedia(item.dataset.previewImg);
     if (src && root.dataset.motion === 'full' && motionPreference.matches) {
       const nextImage = new Image();
       nextImage.src = src;
@@ -556,6 +668,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     const { previewTitle: title, previewDesc: description, previewTag: tag } = item.dataset;
     previewTitle.textContent = title;
+    decodeText(previewTitle);
     previewDesc.textContent = description;
     previewTag.textContent = tag;
     previewIndex.textContent = item.querySelector('.archive-item__idx').textContent;
@@ -641,7 +754,7 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', (e) => {
       // Don't trigger if the click was on a link inside
       if (e.target.closest('a')) return;
-      openLightbox(el.dataset.lightbox, el.dataset.src, el.dataset.caption, el);
+      openLightbox(el.dataset.lightbox, resolveMedia(el.dataset.src), el.dataset.caption, el);
     });
   });
 
@@ -672,5 +785,80 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } catch { /* silent */ }
   }
-  syncGitHub();
+  const pageMedia = [...document.querySelectorAll('img[src], video[poster], video source[src], [data-src], [data-preview-img], a[href^="assets/"]')]
+    .flatMap((element) => ['src', 'poster', 'data-src', 'data-preview-img', 'href']
+      .map((attr) => [element, attr, element.getAttribute(attr)]).filter(([, , path]) => path?.startsWith('assets/')));
+  const mediaPaths = [...new Set([...pageMedia.map(([, , path]) => path), ...bootBackgrounds.map(([, path]) => path)])];
+
+  async function preloadMedia(path) {
+    const response = await fetch(path, { signal: AbortSignal.timeout(60000) });
+    if (!response.ok) throw new Error(path + ': ' + response.status);
+    const url = URL.createObjectURL(await response.blob());
+    if (!path.endsWith('.mp4')) {
+      const image = new Image();
+      image.src = url;
+      try { await image.decode(); } catch (error) {
+        URL.revokeObjectURL(url);
+        throw error;
+      }
+    }
+    loadedMedia.set(path, url);
+  }
+
+  function updateBootProgress() {
+    const progress = Math.floor(loadedMedia.size / mediaPaths.length * 100);
+    bootProgress.value = progress;
+    bootCount.value = String(progress).padStart(2, '0') + '%';
+  }
+
+  async function enterPortfolio() {
+    bootRetry.hidden = true;
+    bootStatus.textContent = '正在加载作品素材';
+    const started = performance.now();
+    const pending = mediaPaths.filter((path) => !loadedMedia.has(path));
+    let cursor = 0;
+    await Promise.all(Array.from({ length: Math.min(5, pending.length) }, async () => {
+      while (cursor < pending.length) {
+        const path = pending[cursor++];
+        try { await preloadMedia(path); } catch { continue; }
+        updateBootProgress();
+      }
+    }));
+    if (loadedMedia.size !== mediaPaths.length) {
+      bootStatus.textContent = '部分素材加载失败';
+      bootRetry.hidden = false;
+      return;
+    }
+
+    pageMedia.forEach(([element, attr, path]) => {
+      if (attr === 'src' || attr === 'poster') element.setAttribute(attr, resolveMedia(path));
+    });
+    bootBackgrounds.forEach(([property, path]) => root.style.setProperty(property, 'url("' + resolveMedia(path) + '")'));
+    previewVideos.forEach((video) => {
+      video.preload = 'none';
+      video.load();
+    });
+    await Promise.race([document.fonts.ready, new Promise((resolve) => setTimeout(resolve, 2000))]);
+    bootStatus.textContent = '素材已就绪';
+    if (root.dataset.motion === 'full' && motionPreference.matches) {
+      await new Promise((resolve) => setTimeout(resolve, Math.max(0, 780 - (performance.now() - started))));
+      root.dataset.boot = 'opening';
+      observePageMotion();
+      await new Promise((resolve) => setTimeout(resolve, 650));
+    } else {
+      observePageMotion();
+    }
+    delete root.dataset.boot;
+    bootScreen.remove();
+    document.querySelectorAll('body > :is(header, main, footer)').forEach((part) => { part.inert = false; });
+    updatePreviews();
+    scheduleScrollUpdate();
+    syncGitHub();
+  }
+
+  document.querySelectorAll('body > :is(header, main, footer)').forEach((part) => { part.inert = true; });
+  previewVideos.forEach((video) => { video.preload = 'none'; });
+  bootRetry.addEventListener('click', enterPortfolio);
+  decodeText(document.getElementById('bootTitle'), true);
+  enterPortfolio();
 });
